@@ -29,6 +29,17 @@ Coduri comune: 400 date invalide, 401 neautentificat, 403 rol nepermis, 404 inex
 | `GET /admin/users/:id/memberships` | administrator | - | 200 `{ current, items }` |
 | `POST /admin/memberships` | administrator | `user`, `plan` (`monthly`, `entries12`, `student`) | 201; 400; 404 |
 
+## Statistici
+`GET /admin/stats?days=30` (administrator; `days` între 1 și 365) întoarce 200, 400, 401 sau 403:
+
+| Câmp | Ce conține |
+| --- | --- |
+| `classes`, `bookings` | clasele ținute în ultimele `days` zile și rezervările lor; clasele anulate și cele viitoare nu se numără |
+| `occupancyRate` | rezervări / locuri, între 0 și 1; `null` dacă nu a fost nicio clasă |
+| `attendanceRate` | prezenți / (prezenți + absenți); `null` dacă nu s-a notat nicio prezență |
+| `byClass`, `byHour` | `{ key, classes, booked, capacity, rate }` pe titlul clasei și pe ora de început (ora României) |
+| `topMembers` | primii 5 membri după numărul de prezențe: `{ _id, name, visits }` |
+
 ## Gestionarea claselor
 Aceleași rute există la `/trainer` (antrenorul, doar clasele proprii) și la `/admin` (administratorul, toate clasele).
 
