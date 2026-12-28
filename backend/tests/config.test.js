@@ -84,6 +84,11 @@ describe('Cereri greșite', () => {
     expect(res.body).toEqual({ success: false, message: expect.any(String) });
   });
 
+  it('verificarea stării nu consumă din limita de cereri', async () => {
+    expect((await request(app).get('/api/health')).headers['ratelimit-limit']).toBeUndefined();
+    expect((await request(app).get('/api/nu-exista')).headers['ratelimit-limit']).toBe('300');
+  });
+
   it('răspunsurile au antetele de securitate helmet', async () => {
     const res = await request(app).get('/api/health');
     expect(res.headers['x-content-type-options']).toBe('nosniff');

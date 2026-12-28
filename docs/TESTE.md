@@ -2,7 +2,7 @@
 
 | Suită | Unde | Teste | Ce folosește | Comandă |
 | --- | --- | --- | --- | --- |
-| API | `backend/tests/` | 230 | Vitest, Supertest, MongoDB temporar | `npm test` în `backend/` |
+| API | `backend/tests/` | 231 | Vitest, Supertest, MongoDB temporar | `npm test` în `backend/` |
 | Interfață | `frontend/src/__tests__/` | 36 | Vitest, React Testing Library, axios simulat | `npm test` în `frontend/` |
 | Cap-coadă | `e2e/` | 8 | Playwright, aplicația pornită cu date demo | `npm test` în `e2e/` |
 

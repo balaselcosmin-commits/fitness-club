@@ -8,6 +8,7 @@ node_modules/
 
 # Fișiere generate
 dist/
+.vercel/
 coverage/
 test-results/
 playwright-report/
