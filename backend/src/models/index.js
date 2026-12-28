@@ -6,3 +6,4 @@ export { Membership } from './Membership.js';
 export { MembershipPlan } from './MembershipPlan.js';
 export { User } from './User.js';
 export { WaitlistEntry } from './WaitlistEntry.js';
+export { Lock } from './Lock.js';

@@ -34,5 +34,6 @@ export function errorHandler(err, req, res, next) {
 
   const body = { success: false, message: error.message };
   if (error.details) body.details = error.details;
+  if (error.code) body.code = error.code;
   res.status(error.status).json(body);
 }

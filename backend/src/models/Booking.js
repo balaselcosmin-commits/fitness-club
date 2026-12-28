@@ -10,6 +10,8 @@ const bookingSchema = new mongoose.Schema(
     // true cât timp rezervarea consumă o intrare; devine false când intrarea este returnată
     entryCharged: { type: Boolean, default: false },
     cancelledAt: { type: Date, default: null },
+    // cine a provocat anularea: membrul, anularea clasei sau dezactivarea contului
+    cancelReason: { type: String, enum: ['member', 'class', 'account'] },
     lateCancellation: { type: Boolean, default: false },
     attendance: { type: String, enum: ['unmarked', 'present', 'absent'], default: 'unmarked' },
   },

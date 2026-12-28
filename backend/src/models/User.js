@@ -19,6 +19,8 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, trim: true, maxlength: 20 },
     bio: { type: String, trim: true, maxlength: 500 }, // prezentarea antrenorului
     active: { type: Boolean, default: true }, // dezactivăm contul în loc să-l ștergem, ca să păstrăm istoricul
+    // Crește la fiecare rezervare sau anulare, ca cererile simultane ale aceluiași membru să fie tratate pe rând.
+    bookingVersion: { type: Number, default: 0, select: false },
   },
   { timestamps: true },
 );
@@ -27,6 +29,7 @@ const userSchema = new mongoose.Schema(
 userSchema.set('toJSON', {
   transform: (doc, ret) => {
     delete ret.passwordHash;
+    delete ret.bookingVersion;
     delete ret.__v;
     return ret;
   },

@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
+import { createMembership, getUserMemberships } from '../services/membership.service.js';
 import * as usersService from '../services/users.service.js';
-import { listUsersQuery, updateUserSchema } from '../validators/admin.schemas.js';
+import { createMembershipSchema, listUsersQuery, updateUserSchema } from '../validators/admin.schemas.js';
 import { idParams } from '../validators/common.js';
+import classManagementRoutes from './classManagement.routes.js';
 
 const router = Router();
 
@@ -20,5 +22,18 @@ router.patch('/users/:id', validate({ params: idParams, body: updateUserSchema }
   const user = await usersService.updateUser(req.user, req.valid.params.id, req.valid.body);
   res.json({ success: true, data: user });
 });
+
+// GET /api/admin/users/:id/memberships
+router.get('/users/:id/memberships', validate({ params: idParams }), async (req, res) => {
+  res.json({ success: true, data: await getUserMemberships(req.valid.params.id) });
+});
+
+// POST /api/admin/memberships - { user, plan }: abonament plătit la recepție
+router.post('/memberships', validate({ body: createMembershipSchema }), async (req, res) => {
+  const { user, plan } = req.valid.body;
+  res.status(201).json({ success: true, data: await createMembership({ userId: user, planCode: plan }) });
+});
+
+router.use(classManagementRoutes);
 
 export default router;

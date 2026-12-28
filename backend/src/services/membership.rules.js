@@ -17,3 +17,26 @@ export function getMembershipState(membership, at = new Date()) {
 export function isMembershipUsable(membership, at) {
   return getMembershipState(membership, at) === 'active';
 }
+
+/**
+ * Alege abonamentul care plătește o clasă. Preferă unul nelimitat, ca să nu consume intrări
+ * degeaba, apoi pe cel care expiră primul. Întoarce null dacă niciunul nu este valabil.
+ */
+export function chooseMembership(memberships, at) {
+  const usable = memberships.filter((m) => isMembershipUsable(m, at));
+  usable.sort(
+    (a, b) => Number(a.entriesLeft !== null) - Number(b.entriesLeft !== null) || a.endsAt - b.endsAt,
+  );
+  return usable[0] ?? null;
+}
+
+/**
+ * Când începe un abonament nou. Dacă membrul are deja unul nelimitat, cel nou îl continuă,
+ * ca să nu piardă zilele plătite. Altfel începe imediat.
+ */
+export function nextMembershipStart(memberships, now) {
+  const unlimitedEnds = memberships
+    .filter((m) => m.entriesLeft === null && ['active', 'upcoming'].includes(getMembershipState(m, now)))
+    .map((m) => m.endsAt.getTime());
+  return new Date(Math.max(now.getTime(), ...unlimitedEnds));
+}

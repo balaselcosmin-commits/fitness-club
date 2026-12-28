@@ -1,5 +1,7 @@
 import { GymClass, User } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
+import { inTransaction } from '../utils/transaction.js';
+import { releaseFutureBookings } from './booking.service.js';
 
 /** Caracterele speciale din căutare devin text obișnuit, nu expresie regulată. */
 function escapeRegex(text) {
@@ -21,19 +23,26 @@ export async function listUsers({ role, search, page, limit }) {
   return { items, total, page, pages: Math.ceil(total / limit) };
 }
 
-/** Schimbă rolul sau starea unui cont. */
+/** Schimbă rolul sau starea unui cont. Un membru dezactivat își pierde rezervările viitoare. */
 export async function updateUser(admin, userId, changes) {
   // Astfel rămâne mereu cel puțin un administrator: cel care face modificarea.
   if (admin._id.equals(userId)) throw new AppError(409, 'Nu vă puteți modifica propriul rol sau propria stare.');
 
-  const user = await User.findById(userId);
-  if (!user) throw new AppError(404, 'Utilizatorul nu există.');
+  const now = new Date();
+  return inTransaction(async (session) => {
+    const user = await User.findById(userId).session(session);
+    if (!user) throw new AppError(404, 'Utilizatorul nu există.');
 
-  const next = { role: user.role, active: user.active, ...changes };
-  if (user.role === 'trainer' && (next.role !== 'trainer' || !next.active)) {
-    const hasClasses = await GymClass.exists({ trainer: userId, status: 'scheduled', startsAt: { $gt: new Date() } });
-    if (hasClasses) throw new AppError(409, 'Antrenorul are clase viitoare. Realocați-le sau anulați-le mai întâi.');
-  }
+    const next = { role: user.role, active: user.active, ...changes };
+    if (user.role === 'trainer' && (next.role !== 'trainer' || !next.active)) {
+      const hasClasses = await GymClass.exists({ trainer: userId, status: 'scheduled', startsAt: { $gt: now } }).session(session);
+      if (hasClasses) throw new AppError(409, 'Antrenorul are clase viitoare. Realocați-le sau anulați-le mai întâi.');
+    }
 
-  return user.set(next).save();
+    if (user.role === 'member' && (next.role !== 'member' || !next.active)) {
+      await releaseFutureBookings(userId, now, session);
+    }
+
+    return user.set(next).save({ session });
+  });
 }

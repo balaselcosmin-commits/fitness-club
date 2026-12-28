@@ -13,3 +13,8 @@ export const listUsersQuery = z.object({
 export const updateUserSchema = z
   .object({ role: role.optional(), active: z.boolean('Valoarea trebuie să fie true sau false.').optional() })
   .refine((body) => body.role !== undefined || body.active !== undefined, 'Trimiteți cel puțin role sau active.');
+
+export const createMembershipSchema = z.object({
+  user: z.string().regex(/^[0-9a-f]{24}$/i, 'Identificator invalid.'),
+  plan: z.enum(['monthly', 'entries12', 'student'], 'Tip de abonament necunoscut.'),
+});

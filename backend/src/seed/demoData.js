@@ -146,6 +146,7 @@ export function buildDemoData({ now, passwordHash }) {
       entryCharged: charged,
       cancelledAt: addHours(gymClass.startsAt, -hoursBefore),
       lateCancellation: late,
+      cancelReason: 'member',
       attendance: 'unmarked',
       createdAt: bookedAt(membership, gymClass),
     });
