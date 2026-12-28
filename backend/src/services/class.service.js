@@ -29,7 +29,7 @@ export async function getClass(id) {
 }
 
 /** Modificările de orar se fac pe rând, altfel două clase ar putea ocupa simultan aceeași sală. */
-async function changeSchedule(work) {
+export async function changeSchedule(work) {
   // Documentul trebuie să existe dinainte; dacă îl creează o altă cerere în același moment, este în regulă.
   await Lock.updateOne({ _id: 'schedule' }, { $setOnInsert: { version: 0 } }, { upsert: true }).catch((error) => {
     if (error.code !== 11000) throw error;
@@ -40,7 +40,7 @@ async function changeSchedule(work) {
   });
 }
 
-async function assertTrainer(trainerId, session) {
+export async function assertTrainer(trainerId, session = null) {
   const trainer = await User.exists({ _id: trainerId, role: 'trainer', active: true }).session(session);
   if (!trainer) throw new AppError(400, 'Antrenorul ales nu există sau nu este activ.');
 }
