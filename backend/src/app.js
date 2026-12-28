@@ -9,6 +9,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { notFound } from './middleware/notFound.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 import apiRoutes from './routes/index.js';
+import { handleWebhook } from './services/payment.service.js';
 
 const app = express();
 
@@ -19,6 +20,12 @@ if (env.nodeEnv === 'production') app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors({ origin: env.clientUrls }));
 if (env.nodeEnv === 'development') app.use(morgan('dev'));
+// Notificarea Stripe stă înaintea lui express.json: semnătura se verifică pe corpul original.
+app.post('/api/memberships/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
+  await handleWebhook(req.body, req.get('stripe-signature'));
+  res.json({ success: true, data: null });
+});
+
 app.use(express.json({ limit: '100kb' }));
 
 app.use('/api', apiLimiter, apiRoutes);

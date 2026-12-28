@@ -31,4 +31,15 @@ await seedDatabase({ nodeEnv: 'development', password: process.env.SEED_PASSWORD
 await disconnectDb();
 console.log('Conturi demo: ana@, mihai@, elena@ (antrenor), admin@ ... @example.com. Parola: Parola123!');
 
+// Cu o cheie de test în backend/.env, modul demo folosește pagina Stripe adevărată.
+const { env } = await import('../config/env.js');
+if (env.stripeSecretKey) {
+  console.log('Plata online folosește Stripe, în modul de test.');
+} else {
+  const { setStripeClient } = await import('../services/payment.service.js');
+  const { createDemoStripe } = await import('./demoStripe.js');
+  setStripeClient(createDemoStripe());
+  console.log('Plata online este simulată: lipsește STRIPE_SECRET_KEY din backend/.env.');
+}
+
 await import('../server.js');

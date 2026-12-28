@@ -19,6 +19,7 @@ const membershipSchema = new mongoose.Schema(
     entriesTotal: { type: Number, default: null, min: 1, validate: integerOrNull }, // null = nelimitat
     entriesLeft: { type: Number, default: null, min: 0, validate: integerOrNull },
     cancelledAt: { type: Date, default: null },
+    stripeSessionId: { type: String }, // plata online; lipsește la abonamentele plătite la recepție
   },
   { timestamps: true },
 );
@@ -35,6 +36,12 @@ membershipSchema.pre('validate', function checkConsistency() {
 
 // Căutarea abonamentului valabil al unui membru la data unei clase
 membershipSchema.index({ user: 1, endsAt: 1 });
+
+// O plată activează un singur abonament, chiar dacă Stripe trimite notificarea de mai multe ori.
+membershipSchema.index(
+  { stripeSessionId: 1 },
+  { unique: true, partialFilterExpression: { stripeSessionId: { $exists: true } } },
+);
 
 // Câmp virtual: apare în JSON, dar nu este salvat în baza de date.
 membershipSchema.virtual('state').get(function state() {

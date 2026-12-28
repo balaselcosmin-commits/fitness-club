@@ -19,6 +19,8 @@ export const env = {
   clientUrls: parseOrigins(process.env.CLIENT_URLS || 'http://localhost:5173'),
   jwtSecret: process.env.JWT_SECRET || '',
   seedPassword: process.env.SEED_PASSWORD || '',
+  stripeSecretKey: process.env.STRIPE_SECRET_KEY || '',
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
 };
 
 /** Transformă "1.1.1.1, 8.8.8.8" în ['1.1.1.1', '8.8.8.8']. */
@@ -38,6 +40,14 @@ export function assertServerEnv() {
     throw new Error('MONGODB_URI conține încă valoarea-exemplu. Puneți adresa reală din MongoDB Atlas.');
   }
   assertJwtSecret(env.jwtSecret);
+  assertStripeTestKey(env.stripeSecretKey);
+}
+
+/** Proiectul folosește doar modul de test: o cheie reală ar încasa bani adevărați. Fără cheie, plata online este oprită. */
+export function assertStripeTestKey(key) {
+  if (key && !/^(sk|rk)_test_/.test(key)) {
+    throw new Error('STRIPE_SECRET_KEY trebuie să fie o cheie de test, care începe cu sk_test_.');
+  }
 }
 
 /** Cu un secret scurt sau lipsă, oricine ar putea fabrica token-uri de administrator. */
