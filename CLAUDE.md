@@ -48,6 +48,9 @@ Propuse utilizatorului, care nu a cerut modificări:
 - Clasă plină: se oferă lista de așteptare. La eliberarea unui loc se promovează primul membru eligibil, după reverificarea abonamentului și a suprapunerilor; cei neeligibili sunt săriți.
 - Înscrierea pe lista de așteptare nu consumă o intrare; promovarea consumă.
 - Rezervarea, anularea și promovarea sunt atomice (tranzacții MongoDB). Doi membri nu pot ocupa simultan ultimul loc.
+- Se consumă întâi abonamentul nelimitat, apoi cel care expiră primul. Un abonament cumpărat peste unul nelimitat începe la expirarea acestuia; altfel începe imediat.
+- Anularea clasei de către club sau dezactivarea contului returnează intrările, indiferent de oră.
+- Ora unei clase cu rezervări nu se poate schimba: clasa se anulează și se creează alta. Prezența se notează de la 30 de minute înainte de clasă.
 - Datele sunt păstrate în UTC și afișate în Europe/Bucharest. Clasele recurente se generează după ora locală, deci rămân corecte la schimbarea orei.
 - Prețurile sunt numere întregi în bani și sunt stabilite doar pe server.
 
@@ -68,4 +71,4 @@ Propuse utilizatorului, care nu a cerut modificări:
 14. Documentație, video sau Playwright, verificare finală, arhiva zip
 
 ## Stadiul actual
-Pașii 1-4 sunt gata: cele 7 modele, datele demo (`npm run seed`, descrise în `docs/MODEL-DATE.md`), autentificarea JWT cu roluri (endpoint-uri în `docs/API.md`) și 135 de teste care trec. Validarea folosește Zod (`validators/` + `middleware/validate.js`; rutele citesc `req.valid`). Urmează pasul 5.
+Pașii 1-5 sunt gata: cele 7 modele, datele demo (`npm run seed`, descrise în `docs/MODEL-DATE.md`), autentificarea JWT cu roluri (endpoint-uri în `docs/API.md`), clasele, abonamentele, rezervările, anulările, prezența și 168 de teste care trec. Validarea folosește Zod (`validators/` + `middleware/validate.js`; rutele citesc `req.valid`). Urmează pasul 6: promovarea trebuie apelată la fiecare eliberare de loc (anulare, dezactivare cont, mărirea capacității).

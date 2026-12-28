@@ -11,14 +11,14 @@ Bifați o cerință doar după ce a fost testată.
 
 ## Specificații tehnice (obligatoriu)
 - [ ] React (Vite) + React Router; API Express 5 cu MongoDB
-- [ ] Rute: `/api/classes`, `/api/classes/:id/bookings`, `/api/memberships`, `/api/trainer/*`, `/api/admin/*`
+- [x] Rute: `/api/classes`, `/api/classes/:id/bookings`, `/api/memberships`, `/api/trainer/*`, `/api/admin/*`
 - [ ] Calendar săptămânal cu FullCalendar sau CSS Grid
 - [x] Rolurile membru, antrenor, administrator, cu JWT
 
 ## Constrângeri (obligatoriu)
 - [ ] Clasă plină: rezervare refuzată și listă de așteptare; abonament expirat sau fără intrări: 409 sau 403
-- [ ] Anulare gratuită până cu 2 ore înainte; anularea ulterioară consumă o intrare
-- [ ] Un membru nu poate rezerva două clase care se suprapun
+- [x] Anulare gratuită până cu 2 ore înainte; anularea ulterioară consumă o intrare
+- [x] Un membru nu poate rezerva două clase care se suprapun
 - [ ] Date și ore păstrate în UTC, afișate în Europe/Bucharest
 - [ ] Frontend publicat pe Vercel/Netlify, API pe Railway/Render, cu link de acces
 
