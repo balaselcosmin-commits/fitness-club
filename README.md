@@ -33,3 +33,4 @@ Dacă toate testele eșuează pe Windows cu „Cannot read properties of undefin
 
 Modelul de date și conturile demo: [docs/MODEL-DATE.md](docs/MODEL-DATE.md).
 Endpoint-urile: [docs/API.md](docs/API.md).
+Testele și cerințele pe care le dovedesc: [docs/TESTE.md](docs/TESTE.md).

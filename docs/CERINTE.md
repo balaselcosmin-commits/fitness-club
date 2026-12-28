@@ -34,23 +34,23 @@ Bifați o cerință doar după ce a fost testată.
 - [ ] Mementouri prin e-mail cu o oră înainte de clasa rezervată - funcționează simulat; mai trebuie încercat cu o cheie Resend
 
 ## Baza tehnică comună (obligatoriu)
-- [ ] Node.js 24 LTS (minimum 22.12), Express 5, React 19 + Vite, React Router, Axios; `package-lock.json` în depozit
-- [ ] Resurse sub `/api`, metode HTTP corecte, răspunsuri JSON unitare
-- [ ] Validare pe server pentru params, query și body
-- [ ] Coduri 200/201/204, 400, 401, 403, 404, 409, 500, dintr-un middleware central de erori
+- [x] Node.js 24 LTS (minimum 22.12), Express 5, React 19 + Vite, React Router, Axios; `package-lock.json` în depozit
+- [x] Resurse sub `/api`, metode HTTP corecte, răspunsuri JSON unitare
+- [x] Validare pe server pentru params, query și body
+- [x] Coduri 200/201/204, 400, 401, 403, 404, 409, 500, dintr-un middleware central de erori
 - [x] `routes/`, `middleware/`, `services/`, `models/`; `app.js` separat de `server.js`
-- [ ] Variabile de mediu; fără secrete în variabilele `VITE_`; cheile externe doar pe server
+- [x] Variabile de mediu; fără secrete în variabilele `VITE_`; cheile externe doar pe server
 - [x] helmet, CORS restricționat, limită la `express.json`, bcrypt, JWT
 - [x] Interfață responsive; stări de încărcare, eroare și listă goală
 - [x] Formulare accesibile (etichete, tastatură), cu validare pe client care o reflectă pe cea de pe server
-- [ ] Șablon de prezentare responsive pentru client, pe cât posibil
-- [ ] Cod comentat și modularizat
+- [ ] Șablon de prezentare responsive pentru client, pe cât posibil - interfața este responsive, dar cu CSS propriu; de întrebat profesorul dacă ajunge
+- [x] Cod comentat și modularizat
 - [ ] GitHub: commit-uri regulate și sugestive de la AMBII membri
 
 ## Predare (pe Teams, mesaj privat, cu cel puțin o zi înainte; fiecare student)
 - [ ] Documentația `.md`: diagrama arhitecturii, modelul de date, endpoint-urile API (metodă, cale, corp, coduri), instalarea, variabilele de mediu
 - [ ] Soluția completă, fără `node_modules` și `.env`, cu `.env.example` și linkul GitHub
-- [ ] Cel puțin 10 teste relevante: Supertest pentru API; Vitest + React Testing Library cu axios simulat pentru componente
-- [ ] Adresa API-ului configurată prin `VITE_API_URL`
-- [ ] Prezentare sau video (OBS Studio), ori testare automată cu Playwright, Puppeteer sau Selenium (testele Playwright sunt în `e2e/`)
+- [x] Cel puțin 10 teste relevante: Supertest pentru API; Vitest + React Testing Library cu axios simulat pentru componente
+- [x] Adresa API-ului configurată prin `VITE_API_URL`
+- [x] Prezentare sau video (OBS Studio), ori testare automată cu Playwright, Puppeteer sau Selenium (testele Playwright sunt în `e2e/`)
 - [ ] Arhiva `Project21.NameFirstNameStudenti.zip`, cu numele reale

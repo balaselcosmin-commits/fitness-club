@@ -99,6 +99,14 @@ describe('Notificarea Stripe', () => {
     expect(await Membership.countDocuments()).toBe(0);
   });
 
+  it('pentru un cont dezactivat răspunde cu eroare, ca Stripe să încerce din nou după reactivare', async () => {
+    await User.updateOne({ _id: member._id }, { active: false });
+    expect((await sendWebhook(paidSession())).status).toBe(404);
+    await User.updateOne({ _id: member._id }, { active: true });
+    expect((await sendWebhook(paidSession())).status).toBe(200);
+    expect(await Membership.countDocuments()).toBe(1);
+  });
+
   it('neplătită nu activează nimic; confirmarea întârziată a plății, da', async () => {
     await sendWebhook(paidSession({ payment_status: 'unpaid' }));
     await sendWebhook(paidSession(), { type: 'checkout.session.expired' });
