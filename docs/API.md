@@ -38,6 +38,22 @@ Aceleași rute există la `/trainer` (antrenorul, doar clasele proprii) și la `
 | `GET .../classes/:id/participants` | - | 200 `{ gymClass, participants, waitlist }`; 403; 404 |
 | `PATCH .../bookings/:id/attendance` | `attendance`: `present`, `absent`, `unmarked` | 200; 400; 403; 404; 409 cu mai mult de 30 de minute înainte de clasă |
 
+## Clase recurente
+Un șablon este un rând din orarul săptămânal („Yoga, în fiecare luni la 18:00”). Rutele sunt doar pentru administrator.
+
+| Metodă și cale | Corp / parametri | Răspunsuri |
+| --- | --- | --- |
+| `GET /admin/templates` | - | 200 șabloanele, în ordinea zilei și a orei |
+| `POST /admin/templates` | `title`, `type`, `room`, `capacity`, `trainer`, `weekday` (1 = luni ... 7 = duminică), `startTime` (`HH:mm`, ora României), `durationMinutes`, `description?` | 201; 400 |
+| `PATCH /admin/templates/:id` | oricare dintre câmpurile de mai sus sau `active` | 200; 400; 404 |
+| `DELETE /admin/templates/:id` | - | 204; 404 |
+| `POST /admin/templates/generate` | - | 200 `{ created, existing, skipped: [{ template, title, startsAt, reason }] }` |
+
+Generarea creează clasele care lipsesc din următoarele 4 săptămâni (28 de zile) și poate fi rulată oricând fără să dubleze orarul:
+- un șablon dă cel mult o clasă pe săptămână, deci una anulată sau mutată la altă oră în aceeași săptămână nu este creată din nou;
+- clasele care s-ar suprapune cu altele (sala sau antrenorul) și cele ale antrenorilor inactivi apar în `skipped`, cu motivul;
+- modificarea, oprirea (`active: false`) sau ștergerea unui șablon nu schimbă clasele deja generate, pentru că pot avea rezervări.
+
 ## Promovarea de pe lista de așteptare
 Se face automat, în aceeași tranzacție care eliberează locul: anularea unei rezervări, dezactivarea unui cont sau mărirea capacității. Membrii sunt verificați din nou în ordinea înscrierii; cei neeligibili sunt săriți și rămân pe listă. Promovarea consumă o intrare, iar rezervarea are `fromWaitlist: true`.
 

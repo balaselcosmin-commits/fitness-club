@@ -6,6 +6,7 @@ import * as usersService from '../services/users.service.js';
 import { createMembershipSchema, listUsersQuery, updateUserSchema } from '../validators/admin.schemas.js';
 import { idParams } from '../validators/common.js';
 import classManagementRoutes from './classManagement.routes.js';
+import templatesRoutes from './templates.routes.js';
 
 const router = Router();
 
@@ -34,6 +35,7 @@ router.post('/memberships', validate({ body: createMembershipSchema }), async (r
   res.status(201).json({ success: true, data: await createMembership({ userId: user, planCode: plan }) });
 });
 
+router.use('/templates', templatesRoutes);
 router.use(classManagementRoutes);
 
 export default router;
