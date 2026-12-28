@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { classesApi, membershipsApi } from '../api/endpoints.js';
 import BookingDialog from '../components/BookingDialog.jsx';
 import Loadable from '../components/Loadable.jsx';
 import MembershipList from '../components/MembershipList.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import { useLoad } from '../hooks/useLoad.js';
 import { toMyClasses } from '../utils/bookings.js';
 import { formatDay, formatTime } from '../utils/time.js';
@@ -21,6 +22,28 @@ export default function AccountPage() {
   const memberships = useLoad(membershipsApi.mine);
   const bookings = useLoad(classesApi.myBookings);
   const [selected, setSelected] = useState(null);
+  const toast = useToast();
+  const [params, setParams] = useSearchParams();
+  const paidSession = params.get('plata');
+  const { reload: reloadMemberships } = memberships;
+
+  // Întoarcerea de pe pagina Stripe: serverul verifică plata, apoi scoatem identificatorul ei din adresă.
+  useEffect(() => {
+    if (!paidSession) return;
+    membershipsApi
+      .confirm(paidSession)
+      .then(() => {
+        toast(
+          paidSession.startsWith('cs_demo_')
+            ? 'Abonament activat. Plata a fost simulată.'
+            : 'Plata a reușit, abonamentul este activat.',
+        );
+        reloadMemberships();
+      })
+      .catch((err) => toast(err.message, 'error'))
+      .finally(() => setParams({}, { replace: true }));
+  }, [paidSession, reloadMemberships, setParams, toast]);
+
   const refresh = () => {
     bookings.reload();
     memberships.reload();

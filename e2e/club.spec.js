@@ -21,7 +21,7 @@ const openSchedule = async (page) => {
   await nextWeek(page);
 };
 
-test('un membru nou primește abonament, rezervă, este oprit la suprapunere și anulează', async ({ page }) => {
+test('un membru nou cumpără 12 intrări, rezervă, este oprit la suprapunere și anulează', async ({ page }) => {
   await page.goto('/inregistrare');
   await page.getByLabel('Nume').fill('Teodora Test');
   await page.getByLabel('E-mail').fill('teodora@example.com');
@@ -35,23 +35,14 @@ test('un membru nou primește abonament, rezervă, este oprit la suprapunere și
   await page.getByRole('button', { name: 'Rezervă locul' }).click();
   await expect(page.getByRole('alert')).toContainText('abonament');
   await page.getByRole('link', { name: 'Vezi abonamentele' }).click();
-  await expect(page.getByText('se activează la recepție')).toBeVisible();
-  await signOut(page);
 
-  // Administratorul activează abonamentul la recepție.
-  await signIn(page, 'admin');
-  await page.getByRole('link', { name: 'Membri' }).click();
-  await page.getByLabel('Caută după nume sau e-mail').fill('teodora');
-  await page.getByRole('button', { name: 'Caută' }).click();
-  await page.getByRole('button', { name: 'Abonamentele pentru Teodora Test' }).click();
-  await page.getByLabel('Abonament nou').selectOption('entries12');
-  await page.getByRole('button', { name: 'Activează', exact: true }).click();
+  // Plata este simulată în modul demo, dar trece prin aceleași rute ca plata Stripe.
+  await page.getByRole('button', { name: 'Cumpără abonamentul 12 intrări' }).click();
+  await expect(page.getByText('Plata a fost simulată')).toBeVisible();
   await expect(page.getByText('12 intrări rămase')).toBeVisible();
-  await page.getByRole('button', { name: 'Închide' }).click();
-  await signOut(page);
+  await expect(page).toHaveURL(/\/cont$/);
 
   // Rezervarea consumă o intrare, iar Zumba de la 18:30 se suprapune cu ea.
-  await signIn(page, 'teodora');
   await openSchedule(page);
   await crossfit.click();
   await page.getByRole('button', { name: 'Rezervă locul' }).click();
@@ -119,6 +110,17 @@ test('locul eliberat ajunge automat la primul membru din așteptare', async ({ p
   await nextWeek(page);
   await mobility.click();
   await expect(page.getByRole('dialog').getByText('teodora@example.com')).toBeVisible();
+});
+
+test('administratorul activează un abonament plătit la recepție', async ({ page }) => {
+  await signIn(page, 'admin');
+  await page.getByRole('link', { name: 'Membri' }).click();
+  await page.getByLabel('Caută după nume sau e-mail').fill('nora');
+  await page.getByRole('button', { name: 'Caută' }).click();
+  await page.getByRole('button', { name: 'Abonamentele pentru Nora Nou' }).click();
+  await page.getByLabel('Abonament nou').selectOption('student');
+  await page.getByRole('button', { name: 'Activează', exact: true }).click();
+  await expect(page.getByRole('dialog').getByText('Nelimitat')).toBeVisible();
 });
 
 test('administratorul adaugă un șablon și generează orarul fără duplicate', async ({ page }) => {

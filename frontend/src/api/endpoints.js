@@ -19,6 +19,8 @@ export const classesApi = {
 export const membershipsApi = {
   plans: () => call('get', '/memberships'),
   mine: () => call('get', '/memberships/me'),
+  checkout: (plan) => call('post', '/memberships/checkout', { data: { plan } }),
+  confirm: (sessionId) => call('post', '/memberships/confirm', { data: { sessionId } }),
 };
 
 // Antrenorul și administratorul folosesc aceleași operații, sub prefixe diferite: /trainer și /admin.
