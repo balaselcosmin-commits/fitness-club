@@ -14,6 +14,7 @@ const bookingSchema = new mongoose.Schema(
     // cine a provocat anularea: membrul, anularea clasei sau dezactivarea contului
     cancelReason: { type: String, enum: ['member', 'class', 'account'] },
     lateCancellation: { type: Boolean, default: false },
+    reminderSentAt: { type: Date, default: null }, // când a fost trimis mementoul prin e-mail
     attendance: { type: String, enum: ['unmarked', 'present', 'absent'], default: 'unmarked' },
   },
   { timestamps: true },

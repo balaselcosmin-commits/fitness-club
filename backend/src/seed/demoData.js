@@ -1,6 +1,8 @@
 // Construiește datele demo în memorie, fără bază de date. Aceeași dată `now` produce același
 // scenariu, iar testele pot verifica regulile de business înainte să scriem ceva în MongoDB.
+import { DateTime } from 'luxon';
 import mongoose from 'mongoose';
+import { TIME_ZONE } from '../config/constants.js';
 import { isMembershipUsable } from '../services/membership.rules.js';
 import { buildClassesFromTemplates } from '../services/schedule.rules.js';
 import { addHours, overlaps } from '../utils/time.js';
@@ -195,5 +197,14 @@ export function buildDemoData({ now, passwordHash }) {
     for (let i = 0; i < wanted; i += 1) book(memberIds[(index + i) % memberIds.length], gymClass);
   });
 
-  return { users, plans, memberships, templates, classes, bookings, waitlist };
+  // 5. Jurnalul Anei: o înregistrare la 5 zile, ca graficele de progres să aibă ce arăta.
+  const weights = [68.4, 68.1, 67.9, 67.2, 67.4, 66.8, 66.3];
+  const progress = weights.map((weightKg, i) => ({
+    user: userIds.ana,
+    date: DateTime.fromJSDate(addDays(now, (i - weights.length) * 5), { zone: TIME_ZONE }).toISODate(),
+    weightKg,
+    workoutMinutes: 35 + ((i * 20) % 45),
+  }));
+
+  return { users, plans, memberships, templates, classes, bookings, waitlist, progress };
 }

@@ -10,6 +10,10 @@ export const listUsersQuery = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
 
+export const statsQuery = z.object({
+  days: z.coerce.number('Numărul de zile nu este valid.').int().min(1, 'Minimum o zi.').max(365, 'Maximum 365 de zile.').default(30),
+});
+
 export const updateUserSchema = z
   .object({ role: role.optional(), active: z.boolean('Valoarea trebuie să fie true sau false.').optional() })
   .refine((body) => body.role !== undefined || body.active !== undefined, 'Trimiteți cel puțin role sau active.');

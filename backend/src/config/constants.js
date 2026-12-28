@@ -15,4 +15,5 @@ export const SCHEDULE_WEEKS = 4;
 export const ONLINE_PLANS = ['monthly', 'entries12'];
 
 export const FREE_CANCELLATION_HOURS = 2;
+export const REMINDER_MINUTES = 60; // mementoul prin e-mail se trimite cu cel mult o oră înainte de clasă
 export const ATTENDANCE_OPENS_MINUTES = 30; // prezența se poate nota cu 30 de minute înainte de clasă

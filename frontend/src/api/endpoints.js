@@ -5,6 +5,7 @@ export const authApi = {
   login: (data) => call('post', '/auth/login', { data }),
   register: (data) => call('post', '/auth/register', { data }),
   me: () => call('get', '/auth/me'),
+  qr: () => call('get', '/auth/qr'),
 };
 
 export const classesApi = {
@@ -30,8 +31,15 @@ export const manageApi = {
   update: (role, id, data) => call('patch', `/${role}/classes/${id}`, { data }),
   cancel: (role, id) => call('delete', `/${role}/classes/${id}`),
   participants: (role, id) => call('get', `/${role}/classes/${id}/participants`),
+  checkIn: (role, token) => call('post', `/${role}/checkin`, { data: { token } }),
   setAttendance: (role, bookingId, attendance) =>
     call('patch', `/${role}/bookings/${bookingId}/attendance`, { data: { attendance } }),
+};
+
+export const progressApi = {
+  list: () => call('get', '/progress'),
+  add: (data) => call('post', '/progress', { data }),
+  remove: (id) => call('delete', `/progress/${id}`),
 };
 
 export const adminApi = {
@@ -39,6 +47,7 @@ export const adminApi = {
   updateUser: (id, data) => call('patch', `/admin/users/${id}`, { data }),
   userMemberships: (id) => call('get', `/admin/users/${id}/memberships`),
   addMembership: (user, plan) => call('post', '/admin/memberships', { data: { user, plan } }),
+  stats: (days) => call('get', '/admin/stats', { params: { days } }),
   templates: () => call('get', '/admin/templates'),
   addTemplate: (data) => call('post', '/admin/templates', { data }),
   updateTemplate: (id, data) => call('patch', `/admin/templates/${id}`, { data }),

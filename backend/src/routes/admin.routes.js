@@ -2,8 +2,9 @@ import { Router } from 'express';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { createMembership, getUserMemberships } from '../services/membership.service.js';
+import { getStats } from '../services/stats.service.js';
 import * as usersService from '../services/users.service.js';
-import { createMembershipSchema, listUsersQuery, updateUserSchema } from '../validators/admin.schemas.js';
+import { createMembershipSchema, listUsersQuery, statsQuery, updateUserSchema } from '../validators/admin.schemas.js';
 import { idParams } from '../validators/common.js';
 import classManagementRoutes from './classManagement.routes.js';
 import templatesRoutes from './templates.routes.js';
@@ -33,6 +34,11 @@ router.get('/users/:id/memberships', validate({ params: idParams }), async (req,
 router.post('/memberships', validate({ body: createMembershipSchema }), async (req, res) => {
   const { user, plan } = req.valid.body;
   res.status(201).json({ success: true, data: await createMembership({ userId: user, planCode: plan }) });
+});
+
+// GET /api/admin/stats?days=30 - ocuparea claselor și cei mai activi membri
+router.get('/stats', validate({ query: statsQuery }), async (req, res) => {
+  res.json({ success: true, data: await getStats(req.valid.query) });
 });
 
 router.use('/templates', templatesRoutes);

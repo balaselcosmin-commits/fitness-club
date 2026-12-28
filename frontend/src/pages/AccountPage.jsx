@@ -4,6 +4,8 @@ import { classesApi, membershipsApi } from '../api/endpoints.js';
 import BookingDialog from '../components/BookingDialog.jsx';
 import Loadable from '../components/Loadable.jsx';
 import MembershipList from '../components/MembershipList.jsx';
+import Modal from '../components/Modal.jsx';
+import QrPass from '../components/QrPass.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useLoad } from '../hooks/useLoad.js';
 import { toMyClasses } from '../utils/bookings.js';
@@ -22,6 +24,7 @@ export default function AccountPage() {
   const memberships = useLoad(membershipsApi.mine);
   const bookings = useLoad(classesApi.myBookings);
   const [selected, setSelected] = useState(null);
+  const [passOpen, setPassOpen] = useState(false);
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const paidSession = params.get('plata');
@@ -51,7 +54,12 @@ export default function AccountPage() {
 
   return (
     <>
-      <h1>Contul meu</h1>
+      <div className="toolbar">
+        <h1>Contul meu</h1>
+        <button type="button" className="btn btn-primary" onClick={() => setPassOpen(true)}>
+          Codul QR de acces
+        </button>
+      </div>
       <div className="account">
         <section className="panel">
           <h2>Rezervări viitoare</h2>
@@ -128,6 +136,11 @@ export default function AccountPage() {
           </Loadable>
         </section>
       </div>
+      {passOpen && (
+        <Modal title="Codul de acces în club" onClose={() => setPassOpen(false)}>
+          <QrPass />
+        </Modal>
+      )}
       {selected && <BookingDialog gymClass={selected} onClose={() => setSelected(null)} onChanged={refresh} />}
     </>
   );

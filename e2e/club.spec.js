@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import jsQR from 'jsqr';
 
 const PASSWORD = 'Parola123!';
 
@@ -141,6 +142,49 @@ test('administratorul adaugă un șablon și generează orarul fără duplicate'
   await expect(page.getByText(/^4 clase noi/)).toBeVisible();
   await page.getByRole('button', { name: 'Generează orarul' }).click();
   await expect(page.getByText(/^0 clase noi/)).toBeVisible();
+});
+
+test('administratorul vede statisticile de prezență', async ({ page }) => {
+  await signIn(page, 'admin');
+  await page.getByRole('link', { name: 'Statistici' }).click();
+  await expect(page.getByRole('row', { name: /^Spinning \d+%/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^18:00–18:59 \d+%/ })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: /\d+ (de )?prezențe/ })).toHaveCount(5);
+});
+
+test('codul QR al membrului este acceptat la intrare', async ({ browser }) => {
+  const member = await (await browser.newContext()).newPage();
+  await signIn(member, 'ana');
+  await member.goto('/cont');
+  await member.getByRole('button', { name: 'Codul QR de acces' }).click();
+  // Citim imaginea cu aceeași bibliotecă folosită la scanarea cu camera.
+  const src = await member.getByAltText('Cod QR pentru intrarea în club').getAttribute('src');
+  const { data, info } = await member.evaluate(async (url) => {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image, 0, 0);
+    return { data: [...ctx.getImageData(0, 0, image.width, image.height).data], info: [image.width, image.height] };
+  }, src);
+  const code = jsQR(new Uint8ClampedArray(data), ...info).data;
+
+  const admin = await (await browser.newContext()).newPage();
+  await signIn(admin, 'admin');
+  await admin.getByRole('button', { name: 'Check-in cu QR' }).click();
+  await admin.getByLabel('Sau lipește codul').fill(code);
+  await admin.getByRole('button', { name: 'Verifică' }).click();
+  await expect(admin.getByText(/^Ana Popescu: /)).toBeVisible();
+});
+
+test('membrul își urmărește progresul în grafice', async ({ page }) => {
+  await signIn(page, 'ana');
+  await page.getByRole('link', { name: 'Progres' }).click();
+  await expect(page.getByRole('img', { name: 'Greutate, de la 68.4 la 66.3 kg' })).toBeVisible();
+  await page.getByLabel('Greutate (kg)').fill('65.9');
+  await page.getByRole('button', { name: 'Adaugă' }).click();
+  await expect(page.getByRole('img', { name: 'Greutate, de la 68.4 la 65.9 kg' })).toBeVisible();
 });
 
 test('pe telefon orarul afișează o singură zi, fără derulare orizontală', async ({ page }) => {

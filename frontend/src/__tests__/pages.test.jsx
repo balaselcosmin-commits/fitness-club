@@ -140,7 +140,48 @@ describe('cumpărarea unui abonament', () => {
   });
 });
 
+describe('progresul personal', () => {
+  it('validează, trimite doar câmpurile completate și arată graficul', async () => {
+    let entries = [{ _id: 'p1', date: '2026-12-01', weightKg: 70 }];
+    const add = vi.fn(({ data }) => {
+      entries = [...entries, { _id: 'p2', ...data }];
+      return entries.at(-1);
+    });
+    mockApi(request, { 'get /auth/me': signIn(), 'get /progress': () => entries, 'post /progress': add });
+    const user = renderApp('/progres');
+    await screen.findByRole('img', { name: 'Greutate, de la 70 la 70 kg' });
+    await user.click(screen.getByRole('button', { name: 'Adaugă' }));
+    expect(screen.getByLabelText('Greutate (kg)')).toHaveAccessibleDescription(
+      'Completează greutatea sau antrenamentul',
+    );
+    expect(add).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText('Greutate (kg)'), '69.5');
+    await user.click(screen.getByRole('button', { name: 'Adaugă' }));
+    expect(await screen.findByRole('img', { name: 'Greutate, de la 70 la 69.5 kg' })).toBeInTheDocument();
+    expect(add.mock.calls[0][0].data).toEqual({ date: expect.any(String), weightKg: 69.5 });
+  });
+});
+
 describe('antrenorul', () => {
+  it('verifică la intrare codul unui membru', async () => {
+    mockApi(request, {
+      'get /auth/me': signIn('trainer'),
+      'get /trainer/classes': [],
+      'post /trainer/checkin': ({ data }) => {
+        if (data.token !== 'cod-bun') throw httpError(400, { message: 'Codul QR nu este valid sau a expirat.' });
+        return { member: 'Vlad', gymClass: null };
+      },
+    });
+    const user = renderApp('/antrenor');
+    await user.click(await screen.findByRole('button', { name: 'Check-in cu QR' }));
+    const dialog = within(screen.getByRole('dialog'));
+    await user.type(dialog.getByLabelText('Sau lipește codul'), 'vechi{Enter}');
+    expect(await dialog.findByText('Codul QR nu este valid sau a expirat.')).toBeInTheDocument();
+    await user.clear(dialog.getByLabelText('Sau lipește codul'));
+    await user.type(dialog.getByLabelText('Sau lipește codul'), 'cod-bun{Enter}');
+    expect(await dialog.findByText(/^Vlad: Acces permis/)).toBeInTheDocument();
+  });
+
   it('vede participanții și notează prezența', async () => {
     // Clasa a început acum 10 minute, deci prezența este deschisă.
     const now = Date.now();
@@ -190,6 +231,28 @@ describe('administratorul', () => {
     await user.click(dialog.getByRole('button', { name: 'Activează' }));
     await waitFor(() => expect(add).toHaveBeenCalled());
     expect(add.mock.calls[0][0].data).toEqual({ user: 'u2', plan: 'entries12' });
+  });
+
+  it('vede statisticile și schimbă perioada', async () => {
+    const row = (key, booked, capacity) => ({ key, classes: 2, booked, capacity, rate: booked / capacity });
+    const stats = vi.fn(({ params }) => ({
+      classes: params.days === '7' ? 0 : 4,
+      bookings: 21,
+      occupancyRate: 0.525,
+      attendanceRate: null,
+      byClass: [row('Pilates', 5, 20), row('Yoga', 16, 20)],
+      byHour: [row(8, 5, 20), row(18, 16, 20)],
+      topMembers: [{ _id: 'u2', name: 'Vlad', visits: 3 }],
+    }));
+    mockApi(request, { 'get /auth/me': signIn('admin'), 'get /admin/stats': stats });
+    const user = renderApp('/admin/statistici');
+    const table = await screen.findByRole('table', { name: 'Ocupare pe clasă' });
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(rows[0]).toHaveTextContent('Yoga80%16/20');
+    expect(rows[1]).toHaveTextContent('Pilates25%5/20');
+    expect(screen.getByRole('listitem')).toHaveTextContent('Vlad 3 prezențe');
+    await user.selectOptions(screen.getByLabelText('Perioada'), '7');
+    expect(await screen.findByText('Nu au avut loc clase în această perioadă.')).toBeInTheDocument();
   });
 
   it('generează orarul și vede de ce au fost sărite unele clase', async () => {

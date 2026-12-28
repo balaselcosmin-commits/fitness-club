@@ -1,8 +1,9 @@
 import { Router } from 'express';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
 import { loginLimiter } from '../middleware/rateLimit.js';
 import { validate } from '../middleware/validate.js';
 import * as authService from '../services/auth.service.js';
+import { signCheckinToken } from '../utils/token.js';
 import { loginSchema, registerSchema } from '../validators/auth.schemas.js';
 
 const router = Router();
@@ -20,6 +21,11 @@ router.post('/login', loginLimiter, validate({ body: loginSchema }), async (req,
 // GET /api/auth/me - utilizatorul curent; frontend-ul îl cere la reîncărcarea paginii
 router.get('/me', requireAuth, (req, res) => {
   res.json({ success: true, data: req.user });
+});
+
+// GET /api/auth/qr - codul de acces în club, valabil 5 minute; frontend-ul îl desenează ca QR
+router.get('/qr', requireAuth, requireRole('member'), (req, res) => {
+  res.json({ success: true, data: { token: signCheckinToken(req.user._id) } });
 });
 
 export default router;

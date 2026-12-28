@@ -8,6 +8,9 @@ export function normalizeError(err) {
   if (err.type === 'entity.parse.failed') return new AppError(400, 'Corpul cererii nu este JSON valid.');
   if (err.type === 'entity.too.large') return new AppError(413, 'Corpul cererii este prea mare.');
 
+  // Alte cereri greșite respinse de Express, de exemplu o adresă codificată greșit: vina este a clientului, nu 500.
+  if (err.status >= 400 && err.status < 500) return new AppError(err.status, 'Cererea nu este validă.');
+
   // Erori Mongoose
   if (err.name === 'ValidationError') {
     const details = Object.values(err.errors ?? {}).map((e) => ({ field: e.path, message: e.message }));

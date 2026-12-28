@@ -19,6 +19,8 @@ export const env = {
   clientUrls: parseOrigins(process.env.CLIENT_URLS || 'http://localhost:5173'),
   jwtSecret: process.env.JWT_SECRET || '',
   seedPassword: process.env.SEED_PASSWORD || '',
+  resendApiKey: process.env.RESEND_API_KEY || '',
+  mailFrom: process.env.MAIL_FROM || 'Fitness Club <onboarding@resend.dev>',
   stripeSecretKey: process.env.STRIPE_SECRET_KEY || '',
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
 };

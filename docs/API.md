@@ -12,6 +12,10 @@ Coduri comune: 400 date invalide, 401 neautentificat, 403 rol nepermis, 404 inex
 | `POST /auth/register` | oricine | `name`, `email`, `password` (8-72), `phone?` | 201 `{ user, token }`; 400; 409 e-mail existent |
 | `POST /auth/login` | oricine | `email`, `password` | 200 `{ user, token }`; 400; 401; 403 cont dezactivat; 429 după 10 eșecuri în 15 minute |
 | `GET /auth/me` | autentificat | - | 200 utilizatorul curent; 401 |
+| `GET /auth/qr` | membru | - | 200 `{ token }`, codul de acces în club, valabil 5 minute; 401; 403 |
+| `GET /progress` | membru | - | 200 înregistrările proprii, în ordinea datei |
+| `POST /progress` | membru | `date` (`AAAA-LL-ZZ`, nu în viitor), `weightKg?` (25-350), `workoutMinutes?` (1-600), `note?`; cel puțin greutatea sau antrenamentul | 201; 400 |
+| `DELETE /progress/:id` | membru | - | 204; 404 și pentru înregistrarea altui membru |
 | `GET /admin/users` | administrator | query: `role?`, `search?`, `page?`, `limit?` | 200 `{ items, total, page, pages }`; 400; 401; 403 |
 | `PATCH /admin/users/:id` | administrator | `role?`, `active?` (cel puțin unul) | 200; 400; 401; 403; 404; 409 propriul cont sau antrenor cu clase viitoare |
 | `GET /classes` | oricine | query: `from?`, `to?` (ISO cu fus orar, maximum 42 de zile), `type?`, `trainer?`; implicit săptămâna curentă | 200; 400 |
@@ -29,6 +33,17 @@ Coduri comune: 400 date invalide, 401 neautentificat, 403 rol nepermis, 404 inex
 | `GET /admin/users/:id/memberships` | administrator | - | 200 `{ current, items }` |
 | `POST /admin/memberships` | administrator | `user`, `plan` (`monthly`, `entries12`, `student`) | 201; 400; 404 |
 
+## Statistici
+`GET /admin/stats?days=30` (administrator; `days` între 1 și 365) întoarce 200, 400, 401 sau 403:
+
+| Câmp | Ce conține |
+| --- | --- |
+| `classes`, `bookings` | clasele ținute în ultimele `days` zile și rezervările lor; clasele anulate și cele viitoare nu se numără |
+| `occupancyRate` | rezervări / locuri, între 0 și 1; `null` dacă nu a fost nicio clasă |
+| `attendanceRate` | prezenți / (prezenți + absenți); `null` dacă nu s-a notat nicio prezență |
+| `byClass`, `byHour` | `{ key, classes, booked, capacity, rate }` pe titlul clasei și pe ora de început (ora României) |
+| `topMembers` | primii 5 membri după numărul de prezențe: `{ _id, name, visits }` |
+
 ## Gestionarea claselor
 Aceleași rute există la `/trainer` (antrenorul, doar clasele proprii) și la `/admin` (administratorul, toate clasele).
 
@@ -39,7 +54,14 @@ Aceleași rute există la `/trainer` (antrenorul, doar clasele proprii) și la `
 | `PATCH .../classes/:id` | oricare dintre câmpurile de mai sus | 200; 400; 403; 404; 409 inclusiv schimbarea orei când există rezervări |
 | `DELETE .../classes/:id` | - | 200 `{ cancelledBookings }`; 403; 404; 409. Clasa rămâne în bază ca anulată, iar intrările se returnează |
 | `GET .../classes/:id/participants` | - | 200 `{ gymClass, participants, waitlist }`; 403; 404 |
+| `POST .../checkin` | `token`, din codul QR | 200 `{ member, gymClass }`; 400 cod greșit sau expirat; 403 cont inactiv sau fără abonament valabil |
 | `PATCH .../bookings/:id/attendance` | `attendance`: `present`, `absent`, `unmarked` | 200; 400; 403; 404; 409 cu mai mult de 30 de minute înainte de clasă |
+
+## Check-in cu cod QR
+Membrul deschide codul din „Contul meu”, iar antrenorul sau administratorul îl scanează cu camera ori lipește textul lui. Dacă membrul are o clasă în desfășurare sau care începe în cel mult 30 de minute, prezența se notează automat. Altfel, intră doar cu un abonament valabil. Codul nu poate fi folosit pentru autentificare. Camera funcționează doar pe HTTPS sau pe `localhost`.
+
+## Mementouri prin e-mail
+Serverul verifică în fiecare minut rezervările claselor care încep în cel mult o oră și trimite câte un singur e-mail pentru fiecare. Dacă trimiterea eșuează, încearcă din nou. Fără `RESEND_API_KEY` și pentru adresele demo `@example.com`, mesajul apare doar în consolă. Dacă găzduirea oprește serverul când nu are vizitatori, mementourile nu pleacă în acel timp.
 
 ## Clase recurente
 Un șablon este un rând din orarul săptămânal („Yoga, în fiecare luni la 18:00”). Rutele sunt doar pentru administrator.

@@ -51,6 +51,8 @@ main { flex: 1; width: 100%; max-width: 90rem; margin: 0 auto; padding: 2rem cla
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.25rem; }
 .stack { display: grid; gap: 1rem; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1.25rem; }
+.toolbar h1 { margin: 0; }
+.toolbar-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .toolbar > p { margin: 0; flex: 1 1 20rem; }
 .state { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); padding: 2rem 1.25rem; max-width: none; }
 .panel .state { border: 0; padding: .25rem 0; }
@@ -197,6 +199,45 @@ tr.inactive th { color: var(--ink-soft); text-decoration: line-through; }
 td.actions { white-space: nowrap; }
 td.actions .btn + .btn { margin-left: .5rem; }
 
+/* Statistici */
+.figures { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 0 0 1.5rem; }
+.figures dt { color: var(--ink-soft); }
+.figures dd { margin: 0; font: 700 2.5rem/1.1 var(--display); }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.25rem; margin-bottom: 1.25rem; align-items: start; }
+.charts .panel { margin: 0; }
+.bars tbody tr { border: 0; }
+.bars th, .bars td { padding: .3rem 0; }
+.bars tbody th { font-weight: 500; width: 9rem; padding-right: .75rem; }
+.bar-cell { border-left: 1px solid #9aa1bb; }
+.bar { display: block; height: 1rem; background: var(--brand); border-radius: 0 4px 4px 0; min-width: 2px; }
+.bars tr:hover .bar { background: var(--brand-dark); }
+.bars .bar-value { width: 6.5rem; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar-value small { display: inline; margin-left: .5rem; }
+.top li strong { margin-left: .5rem; }
+
+/* Progres personal */
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; align-items: start; }
+.form-row .btn { justify-self: start; margin-top: 1.6rem; }
+.form-row .alert { grid-column: 1 / -1; margin: 0; }
+.line-chart { margin: 0; }
+.line-chart figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; font-weight: 600; margin-bottom: .5rem; }
+.line-readout { font-weight: 400; color: var(--ink-soft); }
+.line-chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.line-chart text { font-size: 13px; fill: var(--ink-soft); }
+.line-chart .grid { stroke: var(--line); }
+.line-chart .crosshair { stroke: var(--ink-soft); }
+.line-chart .line { fill: none; stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; }
+.line-chart .dot { fill: var(--brand); stroke: var(--surface); stroke-width: 2; }
+
+/* Check-in cu cod QR */
+.qr { margin: 0; }
+.qr img { display: block; max-width: 100%; height: auto; margin-bottom: .75rem; }
+.qr code { overflow-wrap: anywhere; font-size: .8rem; }
+.checkin { display: grid; gap: 1rem; justify-items: start; }
+.checkin form { display: grid; gap: .75rem; justify-items: start; width: 100%; }
+.checkin .field, .checkin [role='status'] { width: 100%; }
+.checkin video { width: 100%; border-radius: var(--radius); background: var(--ink); }
+
 @media (max-width: 62rem) {
   .account { grid-template-columns: minmax(0, 1fr); }
   .account .panel:nth-child(2) { grid-column: auto; grid-row: auto; }
@@ -215,6 +256,8 @@ td.actions .btn + .btn { margin-left: .5rem; }
 }
 @media (max-width: 40rem) {
   h1 { font-size: 2rem; }
+  .form-row .btn { margin-top: 0; }
+  .line-chart text { font-size: 24px; } /* graficul se micșorează odată cu ecranul */
   .rows li { grid-template-columns: 1fr auto; }
   .site-user { width: 100%; justify-content: space-between; }
 }
