@@ -2,6 +2,7 @@ import { GymClass, User } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
 import { inTransaction } from '../utils/transaction.js';
 import { releaseFutureBookings } from './booking.service.js';
+import { leaveAllWaitlists } from './waitlist.service.js';
 
 /** Caracterele speciale din căutare devin text obișnuit, nu expresie regulată. */
 function escapeRegex(text) {
@@ -23,7 +24,7 @@ export async function listUsers({ role, search, page, limit }) {
   return { items, total, page, pages: Math.ceil(total / limit) };
 }
 
-/** Schimbă rolul sau starea unui cont. Un membru dezactivat își pierde rezervările viitoare. */
+/** Schimbă rolul sau starea unui cont. Un membru dezactivat își pierde rezervările viitoare și locurile de pe listele de așteptare. */
 export async function updateUser(admin, userId, changes) {
   // Astfel rămâne mereu cel puțin un administrator: cel care face modificarea.
   if (admin._id.equals(userId)) throw new AppError(409, 'Nu vă puteți modifica propriul rol sau propria stare.');
@@ -40,6 +41,7 @@ export async function updateUser(admin, userId, changes) {
     }
 
     if (user.role === 'member' && (next.role !== 'member' || !next.active)) {
+      await leaveAllWaitlists(userId, session);
       await releaseFutureBookings(userId, now, session);
     }
 

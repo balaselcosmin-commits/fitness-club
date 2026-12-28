@@ -12,6 +12,7 @@ const gymClassSchema = new mongoose.Schema(
     capacity: { type: Number, required: true, min: 1, max: 200, validate: Number.isInteger },
     // Numărul de rezervări active, ținut aici pentru a verifica și ocupa locul printr-o singură operație atomică.
     bookedCount: { type: Number, default: 0, min: 0, validate: Number.isInteger },
+    waitlistCount: { type: Number, default: 0, min: 0 }, // câți membri așteaptă un loc
     startsAt: { type: Date, required: true }, // UTC
     endsAt: { type: Date, required: true },
     status: { type: String, enum: ['scheduled', 'cancelled'], default: 'scheduled' },

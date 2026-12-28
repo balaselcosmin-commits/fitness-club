@@ -1,9 +1,10 @@
 import { ATTENDANCE_OPENS_MINUTES } from '../config/constants.js';
-import { Booking, GymClass, Lock, User, WaitlistEntry } from '../models/index.js';
+import { Booking, GymClass, Lock, User } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
 import { addHours, addMinutes, startOfLocalWeek } from '../utils/time.js';
 import { inTransaction } from '../utils/transaction.js';
 import { releaseClassBookings } from './booking.service.js';
+import { closeClassWaitlist, listClassWaitlist, promoteFromWaitlist } from './waitlist.service.js';
 
 const MAX_RANGE_DAYS = 42;
 const TRAINER_PUBLIC_FIELDS = 'name bio'; // orarul este public, deci fără e-mail sau telefon
@@ -116,7 +117,10 @@ export function updateClass(actor, classId, { durationMinutes, trainer, ...field
     if (actor.role === 'admin' && trainer) gymClass.trainer = trainer;
     await assertTrainer(gymClass.trainer, session);
     await assertSlotFree(gymClass, session);
-    return gymClass.save({ session });
+    await gymClass.save({ session });
+    // O capacitate mai mare înseamnă locuri noi pentru cei care așteaptă.
+    await promoteFromWaitlist(classId, now, session);
+    return GymClass.findById(classId).session(session);
   });
 }
 
@@ -127,7 +131,7 @@ export function cancelClass(actor, classId, now = new Date()) {
     assertUpcoming(gymClass, now);
     await gymClass.set({ status: 'cancelled' }).save({ session });
     const cancelledBookings = await releaseClassBookings(classId, now, session);
-    await WaitlistEntry.updateMany({ gymClass: classId, status: 'waiting' }, { status: 'left' }, { session });
+    await closeClassWaitlist(classId, session);
     return { cancelledBookings };
   });
 }
@@ -138,7 +142,7 @@ export async function getParticipants(actor, classId) {
     .select('user attendance createdAt')
     .populate('user', 'name email phone');
   participants.sort((a, b) => a.user.name.localeCompare(b.user.name, 'ro'));
-  return { gymClass, participants };
+  return { gymClass, participants, waitlist: await listClassWaitlist(classId) };
 }
 
 export async function setAttendance(actor, bookingId, attendance, now = new Date()) {

@@ -85,7 +85,7 @@ export function buildDemoData({ now, passwordHash }) {
 
   const templates = TEMPLATES.map((t) => ({ _id: newId(), ...t, trainer: userIds[t.trainer] }));
   const classes = buildClassesFromTemplates(templates, addDays(now, -7 * PAST_WEEKS), PAST_WEEKS + FUTURE_WEEKS)
-    .map((c) => ({ _id: newId(), ...c, bookedCount: 0 }));
+    .map((c) => ({ _id: newId(), ...c, bookedCount: 0, waitlistCount: 0 }));
 
   const bookings = [];
   const waitlist = [];
@@ -168,6 +168,7 @@ export function buildDemoData({ now, passwordHash }) {
         status: 'waiting',
         createdAt: addHours(now, waitlist.length - 3), // ordine clară: al doilea vine după primul
       });
+      fullClass.waitlistCount += 1;
     }
   }
 

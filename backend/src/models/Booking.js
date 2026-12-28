@@ -9,6 +9,7 @@ const bookingSchema = new mongoose.Schema(
     status: { type: String, enum: ['booked', 'cancelled'], default: 'booked' },
     // true cât timp rezervarea consumă o intrare; devine false când intrarea este returnată
     entryCharged: { type: Boolean, default: false },
+    fromWaitlist: { type: Boolean, default: false }, // locul a fost obținut prin promovare automată
     cancelledAt: { type: Date, default: null },
     // cine a provocat anularea: membrul, anularea clasei sau dezactivarea contului
     cancelReason: { type: String, enum: ['member', 'class', 'account'] },

@@ -63,6 +63,7 @@ describe('Datele demo respectă regulile de business', () => {
     expect(data.waitlist).toHaveLength(2);
     const full = classById.get(data.waitlist[0].gymClass);
     expect(full.bookedCount).toBe(full.capacity);
+    expect(full.waitlistCount).toBe(2);
     expect(full.startsAt > now).toBe(true);
     for (const w of data.waitlist) {
       expect(active.some((b) => b.user === w.user && b.gymClass === full._id)).toBe(false);
