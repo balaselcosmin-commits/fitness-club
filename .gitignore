@@ -9,6 +9,8 @@ node_modules/
 # Fișiere generate
 dist/
 coverage/
+test-results/
+playwright-report/
 *.log
 
 # Sistem / editor

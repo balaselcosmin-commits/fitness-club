@@ -1,0 +1,12 @@
+{
+  "name": "fitness-club",
+  "private": true,
+  "type": "module",
+  "description": "Pornește API-ul demo și clientul cu o singură comandă",
+  "scripts": {
+    "start": "node start.js"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
