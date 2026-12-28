@@ -14,6 +14,7 @@ Cerințele complete și stadiul lor sunt în `docs/CERINTE.md`. Citește-l la î
 ## Mediu
 - Windows, VS Code, PowerShell (`npm.cmd` dacă `npm` este blocat). Node.js 24.
 - Comenzile npm se rulează din `backend/` sau `frontend/`; comenzile git din rădăcină.
+- `npm start` din rădăcină pornește tot, cu o bază temporară și date demo (`npm run demo` în backend), fără `.env`.
 - Backend: `npm run dev`, `npm test`. API: http://localhost:5000/api. Frontend: http://localhost:5173.
 - Oprește serverele pornite de tine când ai terminat.
 
@@ -31,8 +32,9 @@ Cerințele complete și stadiul lor sunt în `docs/CERINTE.md`. Citește-l la î
 
 ## Tehnologii și structură
 - Backend: Node.js, Express 5, MongoDB Atlas cu Mongoose, ES modules, JWT, bcrypt, Vitest + Supertest.
-- Frontend: React 19 (Vite), React Router, Axios, Context API, Tailwind CSS, Vitest + React Testing Library (axios simulat).
+- Frontend: React 19 (Vite), React Router, Axios, Context API, CSS simplu cu Grid și Flexbox (`src/styles.css`), Vitest + React Testing Library (axios simulat).
 - `backend/src/`: `config/`, `models/`, `routes/`, `middleware/`, `services/` (reguli de business), `utils/`. `app.js` este separat de `server.js`.
+- `frontend/src/`: `api/` (toate cererile), `pages/`, `components/`, `context/`, `hooks/`, `utils/`. Testele Playwright sunt în `e2e/`.
 - Rutele doar validează și apelează servicii. Regulile de business stau în servicii sau în funcții pure testate.
 - Răspunsuri: `{ "success": true, "data": ... }` și `{ "success": false, "message": "..." }`. Erorile așteptate: `throw new AppError(status, mesaj)`.
 - Toate datele de intrare (params, query, body) se validează pe server. Rolurile se verifică pe server.
@@ -71,4 +73,4 @@ Propuse utilizatorului, care nu a cerut modificări:
 14. Documentație, video sau Playwright, verificare finală, arhiva zip
 
 ## Stadiul actual
-Pașii 1-7 sunt gata: cele 7 modele, datele demo (`npm run seed`, descrise în `docs/MODEL-DATE.md`), autentificarea JWT cu roluri (endpoint-uri în `docs/API.md`), clasele, abonamentele, rezervările, anulările, prezența, lista de așteptare cu promovare automată, clasele recurente (`/api/admin/templates`, generare pe 4 săptămâni) și 193 de teste care trec. Validarea folosește Zod (`validators/` + `middleware/validate.js`; rutele citesc `req.valid`). Pașii comuni rezervării și promovării sunt în `services/booking.steps.js`. Regulile de generare a orarului sunt în `services/schedule.rules.js`. Urmează pasul 8.
+Pașii 1-8 sunt gata: cele 7 modele, datele demo (`npm run seed`, descrise în `docs/MODEL-DATE.md`), autentificarea JWT cu roluri (endpoint-uri în `docs/API.md`), clasele, abonamentele, rezervările, anulările, prezența, lista de așteptare cu promovare automată, clasele recurente (`/api/admin/templates`, generare pe 4 săptămâni) și interfața React pentru toate cele trei roluri. Trec 193 de teste de API, 21 de interfață și 4 în browser. Validarea folosește Zod (`validators/` + `middleware/validate.js`; rutele citesc `req.valid`). Pașii comuni rezervării și promovării sunt în `services/booking.steps.js`. Regulile de generare a orarului sunt în `services/schedule.rules.js`. Până la pasul 9, abonamentul se activează de administrator. Urmează pasul 9.
