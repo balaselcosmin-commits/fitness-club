@@ -5,6 +5,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import AccountPage from './pages/AccountPage.jsx';
 import AdminMembers from './pages/AdminMembers.jsx';
 import AdminPage from './pages/AdminPage.jsx';
+import AdminStats from './pages/AdminStats.jsx';
 import AdminTemplates from './pages/AdminTemplates.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import HomePage from './pages/HomePage.jsx';
@@ -29,6 +30,7 @@ export default function App() {
           <Route index element={<ManageSchedule role="admin" />} />
           <Route path="membri" element={<AdminMembers />} />
           <Route path="recurente" element={<AdminTemplates />} />
+          <Route path="statistici" element={<AdminStats />} />
         </Route>
         <Route
           path="*"

@@ -4,6 +4,7 @@ const TABS = [
   ['', 'Clase'],
   ['membri', 'Membri'],
   ['recurente', 'Clase recurente'],
+  ['statistici', 'Statistici'],
 ];
 
 export default function AdminPage() {

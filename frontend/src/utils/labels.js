@@ -23,6 +23,8 @@ export const PLAN_NAMES = { monthly: 'Lunar', entries12: '12 intrări', student:
 export const formatPrice = (bani) =>
   (bani / 100).toLocaleString('ro-RO', { style: 'currency', currency: 'RON', maximumFractionDigits: 0 });
 
+export const formatPercent = (rate) => (rate === null ? '–' : `${Math.round(rate * 100)}%`);
+
 /** Formele de plural din română: "1 loc", "5 locuri", "20 de locuri". */
 export function plural(n, one, many) {
   if (n === 1) return `1 ${one}`;

@@ -143,6 +143,14 @@ test('administratorul adaugă un șablon și generează orarul fără duplicate'
   await expect(page.getByText(/^0 clase noi/)).toBeVisible();
 });
 
+test('administratorul vede statisticile de prezență', async ({ page }) => {
+  await signIn(page, 'admin');
+  await page.getByRole('link', { name: 'Statistici' }).click();
+  await expect(page.getByRole('row', { name: /^Spinning \d+%/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^18:00–18:59 \d+%/ })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: /\d+ (de )?prezențe/ })).toHaveCount(5);
+});
+
 test('pe telefon orarul afișează o singură zi, fără derulare orizontală', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/orar');

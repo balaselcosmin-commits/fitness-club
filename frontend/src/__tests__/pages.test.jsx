@@ -192,6 +192,28 @@ describe('administratorul', () => {
     expect(add.mock.calls[0][0].data).toEqual({ user: 'u2', plan: 'entries12' });
   });
 
+  it('vede statisticile și schimbă perioada', async () => {
+    const row = (key, booked, capacity) => ({ key, classes: 2, booked, capacity, rate: booked / capacity });
+    const stats = vi.fn(({ params }) => ({
+      classes: params.days === '7' ? 0 : 4,
+      bookings: 21,
+      occupancyRate: 0.525,
+      attendanceRate: null,
+      byClass: [row('Pilates', 5, 20), row('Yoga', 16, 20)],
+      byHour: [row(8, 5, 20), row(18, 16, 20)],
+      topMembers: [{ _id: 'u2', name: 'Vlad', visits: 3 }],
+    }));
+    mockApi(request, { 'get /auth/me': signIn('admin'), 'get /admin/stats': stats });
+    const user = renderApp('/admin/statistici');
+    const table = await screen.findByRole('table', { name: 'Ocupare pe clasă' });
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(rows[0]).toHaveTextContent('Yoga80%16/20');
+    expect(rows[1]).toHaveTextContent('Pilates25%5/20');
+    expect(screen.getByRole('listitem')).toHaveTextContent('Vlad 3 prezențe');
+    await user.selectOptions(screen.getByLabelText('Perioada'), '7');
+    expect(await screen.findByText('Nu au avut loc clase în această perioadă.')).toBeInTheDocument();
+  });
+
   it('generează orarul și vede de ce au fost sărite unele clase', async () => {
     mockApi(request, {
       'get /auth/me': signIn('admin'),

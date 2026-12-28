@@ -197,6 +197,22 @@ tr.inactive th { color: var(--ink-soft); text-decoration: line-through; }
 td.actions { white-space: nowrap; }
 td.actions .btn + .btn { margin-left: .5rem; }
 
+/* Statistici */
+.figures { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 0 0 1.5rem; }
+.figures dt { color: var(--ink-soft); }
+.figures dd { margin: 0; font: 700 2.5rem/1.1 var(--display); }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.25rem; margin-bottom: 1.25rem; align-items: start; }
+.charts .panel { margin: 0; }
+.bars tbody tr { border: 0; }
+.bars th, .bars td { padding: .3rem 0; }
+.bars tbody th { font-weight: 500; width: 9rem; padding-right: .75rem; }
+.bar-cell { border-left: 1px solid #9aa1bb; }
+.bar { display: block; height: 1rem; background: var(--brand); border-radius: 0 4px 4px 0; min-width: 2px; }
+.bars tr:hover .bar { background: var(--brand-dark); }
+.bars .bar-value { width: 6.5rem; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar-value small { display: inline; margin-left: .5rem; }
+.top li strong { margin-left: .5rem; }
+
 @media (max-width: 62rem) {
   .account { grid-template-columns: minmax(0, 1fr); }
   .account .panel:nth-child(2) { grid-column: auto; grid-row: auto; }

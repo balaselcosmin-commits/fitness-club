@@ -39,6 +39,7 @@ export const adminApi = {
   updateUser: (id, data) => call('patch', `/admin/users/${id}`, { data }),
   userMemberships: (id) => call('get', `/admin/users/${id}/memberships`),
   addMembership: (user, plan) => call('post', '/admin/memberships', { data: { user, plan } }),
+  stats: (days) => call('get', '/admin/stats', { params: { days } }),
   templates: () => call('get', '/admin/templates'),
   addTemplate: (data) => call('post', '/admin/templates', { data }),
   updateTemplate: (id, data) => call('patch', `/admin/templates/${id}`, { data }),
