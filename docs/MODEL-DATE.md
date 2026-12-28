@@ -22,7 +22,7 @@ erDiagram
 | `ClassTemplate` | un rând din orarul săptămânal | ziua 1-7 și ora României, ca text |
 | `GymClass` (colecția `classes`) | o clasă cu dată concretă | date în UTC; `bookedCount` permite ocuparea atomică a locului |
 | `Booking` | rezervarea, anularea și prezența | o singură rezervare activă pe membru și clasă |
-| `WaitlistEntry` | lista de așteptare | ordinea după `createdAt` |
+| `WaitlistEntry` | lista de așteptare | ordinea după `createdAt`; numărul celor care așteaptă este și în `GymClass.waitlistCount` |
 | `Lock` | un singur document tehnic | face ca modificările de orar să se execute pe rând |
 
 Datele de plată (pasul 9) și progresul personal (pasul 11) se adaugă la pașii respectivi.

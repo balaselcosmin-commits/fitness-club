@@ -16,14 +16,14 @@ Bifați o cerință doar după ce a fost testată.
 - [x] Rolurile membru, antrenor, administrator, cu JWT
 
 ## Constrângeri (obligatoriu)
-- [ ] Clasă plină: rezervare refuzată și listă de așteptare; abonament expirat sau fără intrări: 409 sau 403
+- [x] Clasă plină: rezervare refuzată și listă de așteptare; abonament expirat sau fără intrări: 409 sau 403
 - [x] Anulare gratuită până cu 2 ore înainte; anularea ulterioară consumă o intrare
 - [x] Un membru nu poate rezerva două clase care se suprapun
 - [ ] Date și ore păstrate în UTC, afișate în Europe/Bucharest
 - [ ] Frontend publicat pe Vercel/Netlify, API pe Railway/Render, cu link de acces
 
 ## Provocări (toate)
-- [ ] Listă de așteptare cu promovare automată
+- [x] Listă de așteptare cu promovare automată
 - [ ] Cumpărarea abonamentelor cu Stripe Checkout (modul de test)
 - [ ] Statistici: gradul de ocupare pe clasă și pe oră, cei mai activi membri
 - [ ] Clase recurente: orarul pentru următoarele 4 săptămâni, dintr-un șablon săptămânal

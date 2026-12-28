@@ -71,4 +71,4 @@ Propuse utilizatorului, care nu a cerut modificări:
 14. Documentație, video sau Playwright, verificare finală, arhiva zip
 
 ## Stadiul actual
-Pașii 1-5 sunt gata: cele 7 modele, datele demo (`npm run seed`, descrise în `docs/MODEL-DATE.md`), autentificarea JWT cu roluri (endpoint-uri în `docs/API.md`), clasele, abonamentele, rezervările, anulările, prezența și 168 de teste care trec. Validarea folosește Zod (`validators/` + `middleware/validate.js`; rutele citesc `req.valid`). Urmează pasul 6: promovarea trebuie apelată la fiecare eliberare de loc (anulare, dezactivare cont, mărirea capacității).
+Pașii 1-6 sunt gata: cele 7 modele, datele demo (`npm run seed`, descrise în `docs/MODEL-DATE.md`), autentificarea JWT cu roluri (endpoint-uri în `docs/API.md`), clasele, abonamentele, rezervările, anulările, prezența, lista de așteptare cu promovare automată și 180 de teste care trec. Validarea folosește Zod (`validators/` + `middleware/validate.js`; rutele citesc `req.valid`). Pașii comuni rezervării și promovării sunt în `services/booking.steps.js`. Urmează pasul 7.

@@ -1,6 +1,6 @@
 # Endpoint-urile API
 
-Prefix: `/api`. Răspuns reușit: `{ "success": true, "data": ... }`. Eroare: `{ "success": false, "message": "...", "details": [{ "field", "message" }] }`, unde `details` apare doar la validare. Unele erori au și un `code` fix, pentru frontend: `CLASS_FULL`, `NO_ENTRIES`, `NO_MEMBERSHIP`.
+Prefix: `/api`. Răspuns reușit: `{ "success": true, "data": ... }`. Eroare: `{ "success": false, "message": "...", "details": [{ "field", "message" }] }`, unde `details` apare doar la validare. Unele erori au și un `code` fix, pentru frontend: `CLASS_FULL`, `NO_ENTRIES`, `NO_MEMBERSHIP`, `HAS_FREE_SPOTS`.
 
 Rutele protejate cer antetul `Authorization: Bearer <token>`. Token-ul este valabil 24 de ore.
 
@@ -18,7 +18,9 @@ Coduri comune: 400 date invalide, 401 neautentificat, 403 rol nepermis, 404 inex
 | `GET /classes/:id` | oricine | - | 200; 400; 404 |
 | `POST /classes/:id/bookings` | membru | - | 201 rezervarea; 403 fără abonament valabil la data clasei; 404; 409 clasă plină, fără intrări, suprapunere, dublură, clasă începută sau anulată |
 | `DELETE /classes/:id/bookings` | membru | - | 200 rezervarea anulată, cu `lateCancellation`; 404; 409 clasă începută sau prezență deja înregistrată |
-| `GET /bookings/me` | membru | - | 200 `{ upcoming, history }` |
+| `POST /classes/:id/waitlist` | membru | - | 201 înscrierea, cu `position`; 403; 404; 409 deja înscris, suprapunere, fără intrări sau clasa are locuri libere |
+| `DELETE /classes/:id/waitlist` | membru | - | 204; 404 |
+| `GET /bookings/me` | membru | - | 200 `{ upcoming, history, waitlist }` |
 | `GET /memberships` | oricine | - | 200 tipurile de abonament |
 | `GET /memberships/me` | membru | - | 200 `{ current, items }` |
 | `GET /admin/users/:id/memberships` | administrator | - | 200 `{ current, items }` |
@@ -33,8 +35,11 @@ Aceleași rute există la `/trainer` (antrenorul, doar clasele proprii) și la `
 | `POST .../classes` | `title`, `type`, `room`, `capacity`, `startsAt`, `durationMinutes`, `description?`, `trainer` (doar administratorul) | 201; 400; 409 sală sau antrenor ocupat |
 | `PATCH .../classes/:id` | oricare dintre câmpurile de mai sus | 200; 400; 403; 404; 409 inclusiv schimbarea orei când există rezervări |
 | `DELETE .../classes/:id` | - | 200 `{ cancelledBookings }`; 403; 404; 409. Clasa rămâne în bază ca anulată, iar intrările se returnează |
-| `GET .../classes/:id/participants` | - | 200 `{ gymClass, participants }`; 403; 404 |
+| `GET .../classes/:id/participants` | - | 200 `{ gymClass, participants, waitlist }`; 403; 404 |
 | `PATCH .../bookings/:id/attendance` | `attendance`: `present`, `absent`, `unmarked` | 200; 400; 403; 404; 409 cu mai mult de 30 de minute înainte de clasă |
+
+## Promovarea de pe lista de așteptare
+Se face automat, în aceeași tranzacție care eliberează locul: anularea unei rezervări, dezactivarea unui cont sau mărirea capacității. Membrii sunt verificați din nou în ordinea înscrierii; cei neeligibili sunt săriți și rămân pe listă. Promovarea consumă o intrare, iar rezervarea are `fromWaitlist: true`.
 
 ## Conturi
 Înregistrarea creează mereu un membru. Antrenorii își fac un cont obișnuit, iar administratorul le schimbă rolul.
