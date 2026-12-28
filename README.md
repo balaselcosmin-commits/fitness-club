@@ -19,6 +19,9 @@ Fără cheie, `npm start` simulează plata. Pentru pagina Stripe adevărată, f�
 
 Pe calculator, abonamentul se activează la întoarcerea în site. Pentru notificarea semnată (webhook) este nevoie și de [Stripe CLI](https://docs.stripe.com/stripe-cli): după `stripe login`, rulați `stripe listen --forward-to localhost:5000/api/memberships/webhook` și puneți codul `whsec_...` afișat la `STRIPE_WEBHOOK_SECRET` în `backend/.env`.
 
+## Mementouri prin e-mail (Resend)
+Fără cheie, mesajele apar în terminal, ca `[e-mail simulat]`. Pentru e-mailuri adevărate, creați o cheie la https://resend.com/api-keys și puneți-o la `RESEND_API_KEY` în `backend/.env`. Fără un domeniu verificat, Resend trimite doar la adresa cu care v-ați făcut contul, deci înregistrați în aplicație un membru cu acea adresă.
+
 ## Pornire cu MongoDB Atlas
 Din `frontend/`: `npm install`, apoi `npm run dev`. API-ul se pornește separat, ca mai jos.
 

@@ -1,13 +1,13 @@
 // Scrie datele demo în baza de date la care suntem conectați, cu protecții împotriva ștergerii accidentale.
 import mongoose from 'mongoose';
 import {
-  Booking, ClassTemplate, GymClass, Membership, MembershipPlan, User, WaitlistEntry,
+  Booking, ClassTemplate, GymClass, Membership, MembershipPlan, ProgressEntry, User, WaitlistEntry,
 } from '../models/index.js';
 import { hashPassword, isPasswordLengthValid } from '../utils/password.js';
 import { buildDemoData } from './demoData.js';
 
 export const SEED_DB_NAME = 'fitness-club';
-const MODELS = [User, MembershipPlan, Membership, ClassTemplate, GymClass, Booking, WaitlistEntry];
+const MODELS = [User, MembershipPlan, Membership, ClassTemplate, GymClass, Booking, WaitlistEntry, ProgressEntry];
 
 export function assertSeedAllowed({ nodeEnv, dbName, password }) {
   if (nodeEnv === 'production') throw new Error('Datele demo nu se pot încărca cu NODE_ENV=production.');
@@ -43,6 +43,7 @@ export async function seedDatabase({ nodeEnv, password, reset = false, now = new
     [GymClass, data.classes],
     [Booking, data.bookings],
     [WaitlistEntry, data.waitlist],
+    [ProgressEntry, data.progress],
   ];
 
   // Tranzacție: dacă ceva eșuează, rămân datele vechi, nu o bază pe jumătate goală.

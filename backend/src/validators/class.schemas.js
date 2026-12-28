@@ -30,6 +30,10 @@ export const updateClassSchema = createClassSchema
   .partial()
   .refine((body) => Object.keys(body).length > 0, 'Trimiteți cel puțin un câmp de modificat.');
 
+export const checkinSchema = z.object({
+  token: z.string('Codul QR lipsește.').trim().min(1, 'Codul QR lipsește.').max(1000, 'Codul QR nu este valid.'),
+});
+
 export const attendanceSchema = z.object({
   attendance: z.enum(['present', 'absent', 'unmarked'], 'Prezența trebuie să fie present, absent sau unmarked.'),
 });

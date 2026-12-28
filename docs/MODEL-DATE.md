@@ -10,6 +10,7 @@ erDiagram
   User ||--o{ Booking : "rezervă"
   GymClass ||--o{ Booking : "participanți"
   Membership ||--o{ Booking : "plătește intrarea"
+  User ||--o{ ProgressEntry : "își notează"
   User ||--o{ WaitlistEntry : "așteaptă"
   GymClass ||--o{ WaitlistEntry : "listă de așteptare"
 ```
@@ -23,9 +24,10 @@ erDiagram
 | `GymClass` (colecția `classes`) | o clasă cu dată concretă | date în UTC; `bookedCount` permite ocuparea atomică a locului |
 | `Booking` | rezervarea, anularea și prezența | o singură rezervare activă pe membru și clasă |
 | `WaitlistEntry` | lista de așteptare | ordinea după `createdAt`; numărul celor care așteaptă este și în `GymClass.waitlistCount` |
+| `ProgressEntry` | jurnalul personal: greutate, antrenament, notă | `date` este zi calendaristică, ca text; îl vede doar membrul |
 | `Lock` | un singur document tehnic | face ca modificările de orar să se execute pe rând |
 
-`Membership.stripeSessionId` apare doar la abonamentele plătite online. Progresul personal se adaugă la pasul 11.
+`Membership.stripeSessionId` apare doar la abonamentele plătite online. `Booking.reminderSentAt` arată când a plecat mementoul prin e-mail.
 
 ## Indecși unici
 - `User.email`, `MembershipPlan.code`
@@ -45,7 +47,7 @@ Toate conturile au parola `SEED_PASSWORD`.
 | --- | --- |
 | `admin@example.com` | administrator |
 | `elena@`, `radu@`, `sorina@example.com` | antrenori |
-| `ana@example.com` | abonament lunar activ |
+| `ana@example.com` | abonament lunar activ; are și jurnal de progres |
 | `ioana@example.com` | abonament student activ |
 | `mihai@example.com` | 12 intrări, 5 rămase; o anulare la timp și una târzie |
 | `expirat@example.com` | abonament expirat |

@@ -2,9 +2,10 @@
 // serviciul verifică dacă utilizatorul are voie să lucreze cu clasa respectivă.
 import { Router } from 'express';
 import { validate } from '../middleware/validate.js';
+import { checkIn } from '../services/checkin.service.js';
 import * as classService from '../services/class.service.js';
 import {
-  attendanceSchema, createClassSchema, listClassesQuery, updateClassSchema,
+  attendanceSchema, checkinSchema, createClassSchema, listClassesQuery, updateClassSchema,
 } from '../validators/class.schemas.js';
 import { idParams } from '../validators/common.js';
 
@@ -36,6 +37,11 @@ router.get('/classes/:id/participants', validate({ params: idParams }), async (r
 router.patch('/bookings/:id/attendance', validate({ params: idParams, body: attendanceSchema }), async (req, res) => {
   const { params, body } = req.valid;
   res.json({ success: true, data: await classService.setAttendance(req.user, params.id, body.attendance) });
+});
+
+// POST /checkin - { token }: codul QR scanat la intrare
+router.post('/checkin', validate({ body: checkinSchema }), async (req, res) => {
+  res.json({ success: true, data: await checkIn(req.valid.body.token) });
 });
 
 export default router;

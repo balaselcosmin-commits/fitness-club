@@ -24,14 +24,14 @@ Bifați o cerință doar după ce a fost testată.
 
 ## Provocări (toate)
 - [x] Listă de așteptare cu promovare automată
-- [ ] Cumpărarea abonamentelor cu Stripe Checkout (modul de test) - codul este gata; mai trebuie încercat cu o cheie de test
+- [x] Cumpărarea abonamentelor cu Stripe Checkout (modul de test)
 - [x] Statistici: gradul de ocupare pe clasă și pe oră, cei mai activi membri
 - [x] Clase recurente: orarul pentru următoarele 4 săptămâni, dintr-un șablon săptămânal
 
 ## Provocări bonus (toate)
-- [ ] Check-in cu cod QR la intrarea în club
-- [ ] Progres personal (greutate, antrenamente), cu grafice
-- [ ] Mementouri prin e-mail cu o oră înainte de clasa rezervată
+- [x] Check-in cu cod QR la intrarea în club
+- [x] Progres personal (greutate, antrenamente), cu grafice
+- [ ] Mementouri prin e-mail cu o oră înainte de clasa rezervată - funcționează simulat; mai trebuie încercat cu o cheie Resend
 
 ## Baza tehnică comună (obligatoriu)
 - [ ] Node.js 24 LTS (minimum 22.12), Express 5, React 19 + Vite, React Router, Axios; `package-lock.json` în depozit

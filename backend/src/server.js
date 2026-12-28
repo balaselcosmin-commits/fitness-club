@@ -2,6 +2,7 @@
 import app from './app.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { assertServerEnv, env } from './config/env.js';
+import { startReminders } from './services/reminder.service.js';
 
 async function start() {
   assertServerEnv();
@@ -16,6 +17,7 @@ async function start() {
       process.exit(1);
     }
     console.log(`API pornit: http://localhost:${env.port}/api/health`);
+    startReminders();
   });
 
   // Închidere curată la Ctrl+C sau când platforma de găzduire oprește serverul.
