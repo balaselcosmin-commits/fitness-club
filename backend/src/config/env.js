@@ -17,6 +17,7 @@ export const env = {
   mongoUri: process.env.MONGODB_URI || '',
   dnsServers: parseList(process.env.DNS_SERVERS || ''),
   clientUrls: parseOrigins(process.env.CLIENT_URLS || 'http://localhost:5173'),
+  seedPassword: process.env.SEED_PASSWORD || '',
 };
 
 /** Transformă "1.1.1.1, 8.8.8.8" în ['1.1.1.1', '8.8.8.8']. */

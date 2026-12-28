@@ -38,7 +38,7 @@ Bifați o cerință doar după ce a fost testată.
 - [ ] Resurse sub `/api`, metode HTTP corecte, răspunsuri JSON unitare
 - [ ] Validare pe server pentru params, query și body
 - [ ] Coduri 200/201/204, 400, 401, 403, 404, 409, 500, dintr-un middleware central de erori
-- [ ] `routes/`, `middleware/`, `services/`, `models/`; `app.js` separat de `server.js`
+- [x] `routes/`, `middleware/`, `services/`, `models/`; `app.js` separat de `server.js`
 - [ ] Variabile de mediu; fără secrete în variabilele `VITE_`; cheile externe doar pe server
 - [ ] helmet, CORS restricționat, limită la `express.json`, bcrypt, JWT
 - [ ] Interfață responsive; stări de încărcare, eroare și listă goală

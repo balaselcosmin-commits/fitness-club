@@ -42,6 +42,7 @@ Cerințele complete și stadiul lor sunt în `docs/CERINTE.md`. Citește-l la î
 ## Reguli de business stabilite
 Propuse utilizatorului, care nu a cerut modificări:
 - Abonament „12 intrări”: intrarea se scade la rezervare și se returnează la anularea cu cel puțin 2 ore înainte. Anularea târzie consumă intrarea.
+- Abonamentul „12 intrări” este valabil 90 de zile (propus la pasul 3).
 - Abonamentele lunar și student: intrări nelimitate, 30 de zile. Anularea târzie doar se înregistrează.
 - Abonamentul trebuie să fie valabil la data clasei, nu doar în momentul rezervării.
 - Clasă plină: se oferă lista de așteptare. La eliberarea unui loc se promovează primul membru eligibil, după reverificarea abonamentului și a suprapunerilor; cei neeligibili sunt săriți.
@@ -67,4 +68,4 @@ Propuse utilizatorului, care nu a cerut modificări:
 14. Documentație, video sau Playwright, verificare finală, arhiva zip
 
 ## Stadiul actual
-Pașii 1 și 2 sunt gata: serverul se conectează la MongoDB Atlas și trec 8 teste. Urmează pasul 3.
+Pașii 1-3 sunt gata: cele 7 modele, datele demo (`npm run seed`, descrise în `docs/MODEL-DATE.md`) și 116 teste care trec. Urmează pasul 4.
