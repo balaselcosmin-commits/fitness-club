@@ -14,7 +14,7 @@ import { handleWebhook } from './services/payment.service.js';
 const app = express();
 
 // Pe Render/Railway serverul stă în spatele unui proxy; așa aflăm IP-ul real.
-if (env.nodeEnv === 'production') app.set('trust proxy', 1);
+if (env.nodeEnv === 'production') app.set('trust proxy', env.trustProxy);
 
 // Ordinea contează: securitate -> citirea corpului -> rute -> erori.
 app.use(helmet());

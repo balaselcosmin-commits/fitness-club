@@ -1,11 +1,11 @@
 // Pornit cu `npm run seed` (doar bază goală) sau `npm run seed:reset` (șterge și reîncarcă).
 import mongoose from 'mongoose';
 import { connectDb, disconnectDb } from '../config/db.js';
-import { assertServerEnv, env } from '../config/env.js';
+import { assertMongoUri, env } from '../config/env.js';
 import { seedDatabase } from './seedDatabase.js';
 
 try {
-  assertServerEnv();
+  assertMongoUri(); // pentru încărcare nu este nevoie de celelalte secrete
   await connectDb(env.mongoUri);
   const counts = await seedDatabase({
     nodeEnv: env.nodeEnv,

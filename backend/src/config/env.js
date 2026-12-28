@@ -17,6 +17,8 @@ export const env = {
   mongoUri: process.env.MONGODB_URI || '',
   dnsServers: parseList(process.env.DNS_SERVERS || ''),
   clientUrls: parseOrigins(process.env.CLIENT_URLS || 'http://localhost:5173'),
+  // Câte proxy-uri stau între client și server; altfel limitele pe IP ar fi comune tuturor vizitatorilor.
+  trustProxy: Number(process.env.TRUST_PROXY || 1),
   jwtSecret: process.env.JWT_SECRET || '',
   seedPassword: process.env.SEED_PASSWORD || '',
   resendApiKey: process.env.RESEND_API_KEY || '',
@@ -35,14 +37,18 @@ export function parseList(value) {
 
 /** Oprește pornirea serverului cu un mesaj clar dacă lipsește configurarea. */
 export function assertServerEnv() {
+  assertMongoUri();
+  assertJwtSecret(env.jwtSecret);
+  assertStripeTestKey(env.stripeSecretKey);
+}
+
+export function assertMongoUri() {
   if (!env.mongoUri) {
     throw new Error('Lipsește MONGODB_URI. Copiați .env.example ca .env și completați valoarea.');
   }
   if (env.mongoUri.includes('UTILIZATOR:PAROLA')) {
     throw new Error('MONGODB_URI conține încă valoarea-exemplu. Puneți adresa reală din MongoDB Atlas.');
   }
-  assertJwtSecret(env.jwtSecret);
-  assertStripeTestKey(env.stripeSecretKey);
 }
 
 /** Proiectul folosește doar modul de test: o cheie reală ar încasa bani adevărați. Fără cheie, plata online este oprită. */
