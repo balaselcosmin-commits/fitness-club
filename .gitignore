@@ -1,0 +1,16 @@
+# Dependențe
+node_modules/
+
+# Variabile de mediu (conțin secrete) - se publică doar .env.example
+.env
+.env.*
+!.env.example
+
+# Fișiere generate
+dist/
+coverage/
+*.log
+
+# Sistem / editor
+.DS_Store
+Thumbs.db

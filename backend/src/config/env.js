@@ -1,0 +1,38 @@
+// Singurul loc din aplicație în care citim variabilele de mediu.
+import dotenv from 'dotenv';
+
+dotenv.config({ quiet: true });
+
+/** Transformă "http://a.ro, http://b.ro/" în ['http://a.ro', 'http://b.ro']. */
+export function parseOrigins(value) {
+  return value
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+}
+
+export const env = {
+  nodeEnv: process.env.NODE_ENV || 'development',
+  port: Number(process.env.PORT) || 5000,
+  mongoUri: process.env.MONGODB_URI || '',
+  dnsServers: parseList(process.env.DNS_SERVERS || ''),
+  clientUrls: parseOrigins(process.env.CLIENT_URLS || 'http://localhost:5173'),
+};
+
+/** Transformă "1.1.1.1, 8.8.8.8" în ['1.1.1.1', '8.8.8.8']. */
+export function parseList(value) {
+  return value
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+/** Oprește pornirea serverului cu un mesaj clar dacă lipsește configurarea. */
+export function assertServerEnv() {
+  if (!env.mongoUri) {
+    throw new Error('Lipsește MONGODB_URI. Copiați .env.example ca .env și completați valoarea.');
+  }
+  if (env.mongoUri.includes('UTILIZATOR:PAROLA')) {
+    throw new Error('MONGODB_URI conține încă valoarea-exemplu. Puneți adresa reală din MongoDB Atlas.');
+  }
+}
