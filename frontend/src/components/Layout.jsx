@@ -6,6 +6,7 @@ const LINKS = {
   member: [
     ['/abonamente', 'Abonamente'],
     ['/cont', 'Contul meu'],
+    ['/progres', 'Progres'],
   ],
   trainer: [['/antrenor', 'Clasele mele']],
   admin: [

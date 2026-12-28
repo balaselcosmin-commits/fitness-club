@@ -140,7 +140,48 @@ describe('cumpărarea unui abonament', () => {
   });
 });
 
+describe('progresul personal', () => {
+  it('validează, trimite doar câmpurile completate și arată graficul', async () => {
+    let entries = [{ _id: 'p1', date: '2026-12-01', weightKg: 70 }];
+    const add = vi.fn(({ data }) => {
+      entries = [...entries, { _id: 'p2', ...data }];
+      return entries.at(-1);
+    });
+    mockApi(request, { 'get /auth/me': signIn(), 'get /progress': () => entries, 'post /progress': add });
+    const user = renderApp('/progres');
+    await screen.findByRole('img', { name: 'Greutate, de la 70 la 70 kg' });
+    await user.click(screen.getByRole('button', { name: 'Adaugă' }));
+    expect(screen.getByLabelText('Greutate (kg)')).toHaveAccessibleDescription(
+      'Completează greutatea sau antrenamentul',
+    );
+    expect(add).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText('Greutate (kg)'), '69.5');
+    await user.click(screen.getByRole('button', { name: 'Adaugă' }));
+    expect(await screen.findByRole('img', { name: 'Greutate, de la 70 la 69.5 kg' })).toBeInTheDocument();
+    expect(add.mock.calls[0][0].data).toEqual({ date: expect.any(String), weightKg: 69.5 });
+  });
+});
+
 describe('antrenorul', () => {
+  it('verifică la intrare codul unui membru', async () => {
+    mockApi(request, {
+      'get /auth/me': signIn('trainer'),
+      'get /trainer/classes': [],
+      'post /trainer/checkin': ({ data }) => {
+        if (data.token !== 'cod-bun') throw httpError(400, { message: 'Codul QR nu este valid sau a expirat.' });
+        return { member: 'Vlad', gymClass: null };
+      },
+    });
+    const user = renderApp('/antrenor');
+    await user.click(await screen.findByRole('button', { name: 'Check-in cu QR' }));
+    const dialog = within(screen.getByRole('dialog'));
+    await user.type(dialog.getByLabelText('Sau lipește codul'), 'vechi{Enter}');
+    expect(await dialog.findByText('Codul QR nu este valid sau a expirat.')).toBeInTheDocument();
+    await user.clear(dialog.getByLabelText('Sau lipește codul'));
+    await user.type(dialog.getByLabelText('Sau lipește codul'), 'cod-bun{Enter}');
+    expect(await dialog.findByText(/^Vlad: Acces permis/)).toBeInTheDocument();
+  });
+
   it('vede participanții și notează prezența', async () => {
     // Clasa a început acum 10 minute, deci prezența este deschisă.
     const now = Date.now();
