@@ -26,7 +26,7 @@ Bifați o cerință doar după ce a fost testată.
 - [x] Listă de așteptare cu promovare automată
 - [ ] Cumpărarea abonamentelor cu Stripe Checkout (modul de test)
 - [ ] Statistici: gradul de ocupare pe clasă și pe oră, cei mai activi membri
-- [ ] Clase recurente: orarul pentru următoarele 4 săptămâni, dintr-un șablon săptămânal
+- [x] Clase recurente: orarul pentru următoarele 4 săptămâni, dintr-un șablon săptămânal
 
 ## Provocări bonus (toate)
 - [ ] Check-in cu cod QR la intrarea în club
