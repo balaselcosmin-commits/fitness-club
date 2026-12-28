@@ -13,3 +13,4 @@ Testele: `npm test`. Prima rulare descarcă un MongoDB temporar, deci durează m
 Dacă toate testele eșuează pe Windows cu „Cannot read properties of undefined (reading 'config')”, terminalul este deschis în `c:\...` cu literă mică. Rulați `cd C:\...` cu literă mare.
 
 Modelul de date și conturile demo: [docs/MODEL-DATE.md](docs/MODEL-DATE.md).
+Endpoint-urile: [docs/API.md](docs/API.md).

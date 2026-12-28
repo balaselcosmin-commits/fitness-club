@@ -1,9 +1,9 @@
 // Scrie datele demo în baza de date la care suntem conectați, cu protecții împotriva ștergerii accidentale.
-import bcrypt from 'bcrypt';
 import mongoose from 'mongoose';
 import {
   Booking, ClassTemplate, GymClass, Membership, MembershipPlan, User, WaitlistEntry,
 } from '../models/index.js';
+import { hashPassword, isPasswordLengthValid } from '../utils/password.js';
 import { buildDemoData } from './demoData.js';
 
 export const SEED_DB_NAME = 'fitness-club';
@@ -14,8 +14,7 @@ export function assertSeedAllowed({ nodeEnv, dbName, password }) {
   if (dbName !== SEED_DB_NAME) {
     throw new Error(`Datele demo se pot încărca doar în baza "${SEED_DB_NAME}", nu în "${dbName}".`);
   }
-  // bcrypt folosește doar primii 72 de octeți ai parolei
-  if (!password || password.length < 8 || Buffer.byteLength(password) > 72) {
+  if (!password || !isPasswordLengthValid(password)) {
     throw new Error('Completați SEED_PASSWORD în .env (între 8 și 72 de caractere).');
   }
 }
@@ -35,7 +34,7 @@ export async function seedDatabase({ nodeEnv, password, reset = false, now = new
   }
 
   // Toate conturile demo au aceeași parolă, deci ajunge un singur hash.
-  const data = buildDemoData({ now, passwordHash: await bcrypt.hash(password, 12) });
+  const data = buildDemoData({ now, passwordHash: await hashPassword(password) });
   const documents = [
     [User, data.users],
     [MembershipPlan, data.plans],

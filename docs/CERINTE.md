@@ -13,7 +13,7 @@ Bifați o cerință doar după ce a fost testată.
 - [ ] React (Vite) + React Router; API Express 5 cu MongoDB
 - [ ] Rute: `/api/classes`, `/api/classes/:id/bookings`, `/api/memberships`, `/api/trainer/*`, `/api/admin/*`
 - [ ] Calendar săptămânal cu FullCalendar sau CSS Grid
-- [ ] Rolurile membru, antrenor, administrator, cu JWT
+- [x] Rolurile membru, antrenor, administrator, cu JWT
 
 ## Constrângeri (obligatoriu)
 - [ ] Clasă plină: rezervare refuzată și listă de așteptare; abonament expirat sau fără intrări: 409 sau 403
@@ -40,7 +40,7 @@ Bifați o cerință doar după ce a fost testată.
 - [ ] Coduri 200/201/204, 400, 401, 403, 404, 409, 500, dintr-un middleware central de erori
 - [x] `routes/`, `middleware/`, `services/`, `models/`; `app.js` separat de `server.js`
 - [ ] Variabile de mediu; fără secrete în variabilele `VITE_`; cheile externe doar pe server
-- [ ] helmet, CORS restricționat, limită la `express.json`, bcrypt, JWT
+- [x] helmet, CORS restricționat, limită la `express.json`, bcrypt, JWT
 - [ ] Interfață responsive; stări de încărcare, eroare și listă goală
 - [ ] Formulare accesibile (etichete, tastatură), cu validare pe client care o reflectă pe cea de pe server
 - [ ] Șablon de prezentare responsive pentru client, pe cât posibil

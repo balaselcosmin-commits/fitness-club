@@ -17,6 +17,7 @@ export const env = {
   mongoUri: process.env.MONGODB_URI || '',
   dnsServers: parseList(process.env.DNS_SERVERS || ''),
   clientUrls: parseOrigins(process.env.CLIENT_URLS || 'http://localhost:5173'),
+  jwtSecret: process.env.JWT_SECRET || '',
   seedPassword: process.env.SEED_PASSWORD || '',
 };
 
@@ -35,5 +36,13 @@ export function assertServerEnv() {
   }
   if (env.mongoUri.includes('UTILIZATOR:PAROLA')) {
     throw new Error('MONGODB_URI conține încă valoarea-exemplu. Puneți adresa reală din MongoDB Atlas.');
+  }
+  assertJwtSecret(env.jwtSecret);
+}
+
+/** Cu un secret scurt sau lipsă, oricine ar putea fabrica token-uri de administrator. */
+export function assertJwtSecret(secret) {
+  if (secret.length < 32) {
+    throw new Error('JWT_SECRET lipsește sau este prea scurt (minimum 32 de caractere). Vedeți .env.example.');
   }
 }
