@@ -25,12 +25,13 @@ erDiagram
 | `WaitlistEntry` | lista de așteptare | ordinea după `createdAt`; numărul celor care așteaptă este și în `GymClass.waitlistCount` |
 | `Lock` | un singur document tehnic | face ca modificările de orar să se execute pe rând |
 
-Datele de plată (pasul 9) și progresul personal (pasul 11) se adaugă la pașii respectivi.
+`Membership.stripeSessionId` apare doar la abonamentele plătite online. Progresul personal se adaugă la pasul 11.
 
 ## Indecși unici
 - `User.email`, `MembershipPlan.code`
 - `Booking (user, gymClass)`, doar pentru `status: booked`: după anulare se poate rezerva din nou
 - `WaitlistEntry (user, gymClass)`, doar pentru `status: waiting`
+- `Membership.stripeSessionId`, doar când există: o plată activează un singur abonament
 - `GymClass (template, startsAt)`: generarea repetată nu dublează orarul
 
 ## Date demo

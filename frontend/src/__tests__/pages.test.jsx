@@ -5,6 +5,8 @@ import { httpError, makeClass, mockApi, myBookings, renderApp, signIn } from './
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock('axios', () => ({ default: { create: () => ({ request }) } }));
+const { goTo } = vi.hoisted(() => ({ goTo: vi.fn() }));
+vi.mock('../utils/browser.js', () => ({ goTo }));
 
 const membership = {
   _id: 'm1',
@@ -97,6 +99,44 @@ describe('contul membrului', () => {
     expect(await screen.findByText('Confirmată')).toBeInTheDocument();
     expect(screen.getByText('Expirat')).toBeInTheDocument();
     expect(screen.getByText('Anulată târziu, intrare consumată')).toBeInTheDocument();
+  });
+});
+
+describe('cumpărarea unui abonament', () => {
+  const plans = [
+    { _id: 'p1', code: 'monthly', name: 'Lunar', priceBani: 18000 },
+    { _id: 'p2', code: 'student', name: 'Student', priceBani: 13000 },
+  ];
+
+  it('duce membrul pe pagina de plată Stripe', async () => {
+    const checkout = vi.fn(() => ({ url: 'https://checkout.stripe.com/c/pay/cs_test_1' }));
+    mockApi(request, {
+      'get /auth/me': signIn(),
+      'get /memberships': plans,
+      'post /memberships/checkout': checkout,
+    });
+    const user = renderApp('/abonamente');
+    await user.click(await screen.findByRole('button', { name: 'Cumpără abonamentul Lunar' }));
+    await waitFor(() => expect(goTo).toHaveBeenCalledWith('https://checkout.stripe.com/c/pay/cs_test_1'));
+    expect(checkout.mock.calls[0][0].data).toEqual({ plan: 'monthly' });
+    expect(screen.queryByRole('button', { name: /Student/ })).not.toBeInTheDocument();
+  });
+
+  it('la întoarcere confirmă plata și arată abonamentul', async () => {
+    let items = [];
+    mockApi(request, {
+      'get /auth/me': signIn(),
+      'get /bookings/me': myBookings(),
+      'get /memberships/me': () => ({ current: null, items }),
+      'post /memberships/confirm': (config) => {
+        expect(config.data).toEqual({ sessionId: 'cs_test_1' });
+        items = [membership];
+        return membership;
+      },
+    });
+    renderApp('/cont?plata=cs_test_1');
+    expect(await screen.findByText('Plata a reușit, abonamentul este activat.')).toBeInTheDocument();
+    expect(await screen.findByText('3 intrări rămase')).toBeInTheDocument();
   });
 });
 

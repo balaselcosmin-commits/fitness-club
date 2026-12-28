@@ -1,6 +1,6 @@
 # Endpoint-urile API
 
-Prefix: `/api`. Răspuns reușit: `{ "success": true, "data": ... }`. Eroare: `{ "success": false, "message": "...", "details": [{ "field", "message" }] }`, unde `details` apare doar la validare. Unele erori au și un `code` fix, pentru frontend: `CLASS_FULL`, `NO_ENTRIES`, `NO_MEMBERSHIP`, `HAS_FREE_SPOTS`.
+Prefix: `/api`. Răspuns reușit: `{ "success": true, "data": ... }`. Eroare: `{ "success": false, "message": "...", "details": [{ "field", "message" }] }`, unde `details` apare doar la validare. Unele erori au și un `code` fix, pentru frontend: `CLASS_FULL`, `NO_ENTRIES`, `NO_MEMBERSHIP`, `HAS_FREE_SPOTS`, `PAYMENTS_DISABLED`.
 
 Rutele protejate cer antetul `Authorization: Bearer <token>`. Token-ul este valabil 24 de ore.
 
@@ -23,6 +23,9 @@ Coduri comune: 400 date invalide, 401 neautentificat, 403 rol nepermis, 404 inex
 | `GET /bookings/me` | membru | - | 200 `{ upcoming, history, waitlist }` |
 | `GET /memberships` | oricine | - | 200 tipurile de abonament |
 | `GET /memberships/me` | membru | - | 200 `{ current, items }` |
+| `POST /memberships/checkout` | membru | `plan` (`monthly`, `entries12`) | 201 `{ url }`, pagina de plată Stripe; 400; 403 abonament de student; 404; 502 Stripe nu răspunde; 503 plata online este oprită |
+| `POST /memberships/confirm` | membru | `sessionId` | 200 abonamentul; 400; 403 plata altui cont; 404; 409 plată nefinalizată; 502; 503 |
+| `POST /memberships/webhook` | Stripe, cu semnătură | evenimentul Stripe, nemodificat | 200; 400 semnătură greșită; 404; 503 |
 | `GET /admin/users/:id/memberships` | administrator | - | 200 `{ current, items }` |
 | `POST /admin/memberships` | administrator | `user`, `plan` (`monthly`, `entries12`, `student`) | 201; 400; 404 |
 
@@ -56,6 +59,13 @@ Generarea creează clasele care lipsesc din următoarele 4 săptămâni (28 de z
 
 ## Promovarea de pe lista de așteptare
 Se face automat, în aceeași tranzacție care eliberează locul: anularea unei rezervări, dezactivarea unui cont sau mărirea capacității. Membrii sunt verificați din nou în ordinea înscrierii; cei neeligibili sunt săriți și rămân pe listă. Promovarea consumă o intrare, iar rezervarea are `fromWaitlist: true`.
+
+## Plata online
+1. Serverul creează pagina Stripe Checkout cu prețul din baza de date. Datele cardului ajung doar la Stripe.
+2. După plată, Stripe trimite notificarea semnată la `/memberships/webhook`. Serverul verifică semnătura și activează abonamentul.
+3. Când membrul revine în site, `/memberships/confirm` întreabă direct Stripe dacă plata s-a încheiat, deci abonamentul apare și dacă notificarea întârzie.
+
+Ambele căi folosesc identificatorul plății, unic în bază, deci o plată activează un singur abonament. Abonamentul de student nu se vinde online, pentru că cere verificarea carnetului.
 
 ## Conturi
 Înregistrarea creează mereu un membru. Antrenorii își fac un cont obișnuit, iar administratorul le schimbă rolul.

@@ -10,6 +10,15 @@ Aplicație web pentru o sală de fitness: rezervări la clase și abonamente (Pr
 ## Pornire rapidă cu date demo
 Din folderul principal: `npm start`. Comanda instalează ce lipsește, pornește API-ul cu o bază temporară și interfața, apoi deschide http://localhost:5173. Nu are nevoie de `.env` sau de Atlas; datele revin la forma inițială la fiecare pornire. Pe pagina de autentificare sunt butoane pentru conturile demo.
 
+## Plata online (Stripe, modul de test)
+Fără cheie, `npm start` simulează plata. Pentru pagina Stripe adevărată, fără bani reali:
+1. Creați un cont pe https://dashboard.stripe.com/register. Activarea contului pentru plăți reale nu este necesară.
+2. Copiați „Secret key” de la https://dashboard.stripe.com/test/apikeys. Cheia începe cu `sk_test_`.
+3. În `backend/.env` adăugați `STRIPE_SECRET_KEY=` urmat de cheie. Nu o trimiteți nimănui și nu o puneți în Git.
+4. Reporniți aplicația și plătiți cu cardul de test `4242 4242 4242 4242`, orice dată viitoare și orice CVC.
+
+Pe calculator, abonamentul se activează la întoarcerea în site. Pentru notificarea semnată (webhook) este nevoie și de [Stripe CLI](https://docs.stripe.com/stripe-cli): după `stripe login`, rulați `stripe listen --forward-to localhost:5000/api/memberships/webhook` și puneți codul `whsec_...` afișat la `STRIPE_WEBHOOK_SECRET` în `backend/.env`.
+
 ## Pornire cu MongoDB Atlas
 Din `frontend/`: `npm install`, apoi `npm run dev`. API-ul se pornește separat, ca mai jos.
 

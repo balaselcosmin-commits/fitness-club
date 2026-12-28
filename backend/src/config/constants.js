@@ -11,5 +11,8 @@ export const ROOMS = ['Sala Zen', 'Sala Forță', 'Sala Cycling', 'Sala Mare'];
 // Pe câte săptămâni se generează orarul din șabloane.
 export const SCHEDULE_WEEKS = 4;
 
+// Abonamentele care se pot plăti online. Cel de student cere verificarea carnetului la recepție.
+export const ONLINE_PLANS = ['monthly', 'entries12'];
+
 export const FREE_CANCELLATION_HOURS = 2;
 export const ATTENDANCE_OPENS_MINUTES = 30; // prezența se poate nota cu 30 de minute înainte de clasă
